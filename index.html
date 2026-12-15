@@ -3,256 +3,355 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ĐMX 7266 • Data Khách Hàng & Dự Phóng Cùng Kỳ</title>
+  <title>ĐMX 7266 • Data Khách Hàng, Bản Đồ Địa Bàn & Dự Phóng</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; }
-    .chip-active { background-color: #1d4ed8 !important; color: #ffffff !important; border-color: #1e40af !important; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3); }
-    .chip-sub-active { background-color: #0f766e !important; color: #ffffff !important; border-color: #115e59 !important; }
-    .chip-cat-active { background-color: #b45309 !important; color: #ffffff !important; border-color: #92400e !important; }
-    .chip-chan-active { background-color: #4338ca !important; color: #ffffff !important; border-color: #3730a3 !important; }
-    .tab-btn-active { background-color: #facc15; color: #0f172a; font-weight: 800; box-shadow: 0 2px 8px rgba(250, 204, 21, 0.45); }
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tab-btn-active {
+      background-color: #facc15;
+      color: #0f172a;
+      font-weight: 800;
+      box-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);
+    }
+    .chip-ward-active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
+      color: #ffffff !important;
+      border-color: #1e3a8a !important;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .chip-sub-active {
+      background-color: #0f766e !important;
+      color: #ffffff !important;
+      border-color: #115e59 !important;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+    .chip-cat-active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+      color: #ffffff !important;
+      border-color: #92400e !important;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.25);
+    }
+    .chip-chan-active {
+      background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+      color: #ffffff !important;
+      border-color: #312e81 !important;
+      box-shadow: 0 3px 10px rgba(67, 56, 202, 0.25);
+    }
+    /* Dark theme cho Tab 2 & Tab 3 giống chuẩn 2 ảnh mẫu */
+    .dark-board {
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .dark-card {
+      background-color: #111827;
+      border: 1px solid #1e293b;
+    }
+    .dark-card:hover {
+      border-color: #334155;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 pb-16">
+<body class="pb-20">
 
-  <!-- HEADER CỐ ĐỊNH TRÊN CÙNG -->
-  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b-4 border-yellow-400">
-    <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-yellow-400 text-slate-900 flex items-center justify-center font-black text-lg shadow">
+  <!-- HEADER GỌN GÀNG TỐI ƯU MOBILE -->
+  <header class="sticky top-0 z-40 bg-slate-950 text-white shadow-lg border-b-2 border-yellow-400">
+    <div class="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-yellow-400 text-slate-950 flex items-center justify-center font-black text-sm shrink-0 shadow">
           7266
         </div>
-        <div>
-          <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-tight text-yellow-300">
-            ĐMX HÒA HIỆP TRUNG • DATA & DỰ PHÓNG
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-yellow-300 truncate">
+            ĐMX 7266 • HÒA HIỆP TRUNG
           </h1>
-          <div class="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
-            <span id="connBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 font-medium">
-              <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-              <span id="connText">Đang kết nối dữ liệu...</span>
-            </span>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+            <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <span id="connText" class="truncate">Đang đồng bộ dữ liệu...</span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="syncAllData(true)" title="Tải lại số liệu mới nhất" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-yellow-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="syncAllData(true)" title="Tải lại số liệu mới nhất" class="w-9 h-9 sm:w-auto sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-yellow-300 text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700">
           <i class="fa-solid fa-rotate"></i>
           <span class="hidden sm:inline">Làm mới</span>
         </button>
-        <button onclick="openAdminModal()" id="adminHeaderBtn" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700">
+        <button onclick="toggleAdminAuth()" id="adminHeaderBtn" class="px-3 py-2 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-700">
           <i id="adminLockIcon" class="fa-solid fa-lock text-amber-400"></i>
-          <span id="adminBtnLabel">Quản trị</span>
+          <span id="adminBtnLabel">Admin</span>
         </button>
       </div>
     </div>
 
-    <!-- THANH ĐIỀU HƯỚNG 4 TAB -->
-    <nav class="bg-slate-800/95 border-t border-slate-700">
-      <div class="max-w-7xl mx-auto px-2 py-1.5 grid grid-cols-4 gap-1.5 text-center">
-        <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn-active py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
+    <!-- THANH ĐIỀU HƯỚNG TAB (MẶC ĐỊNH CHỈ HIỆN 3 TAB CHO NHÂN VIÊN, ADMIN ĐĂNG NHẬP HIỆN THÊM TAB 4, 5, 6) -->
+    <nav class="bg-slate-900 border-t border-slate-800">
+      <div id="mainTabBar" class="max-w-7xl mx-auto px-2 py-1.5 grid grid-cols-3 gap-1.5">
+        <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn-active py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-pen-to-square"></i>
           <span>1. Nhập & Dự Phóng</span>
         </button>
-        <button onclick="switchTab(2)" id="tabBtn2" class="text-slate-200 hover:bg-slate-700 py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-solid fa-lightbulb"></i>
-          <span>2. Cơ Hội & Học Hỏi</span>
+        <button onclick="switchTab(2)" id="tabBtn2" class="text-slate-200 hover:bg-slate-800 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-map-location-dot text-sky-400"></i>
+          <span>2. Thông Tin Phường</span>
         </button>
-        <button onclick="switchTab(3)" id="tabBtn3" class="text-slate-200 hover:bg-slate-700 py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-solid fa-database"></i>
-          <span>3. File T-1/-2 & Địa Bàn</span>
+        <button onclick="switchTab(3)" id="tabBtn3" class="text-slate-200 hover:bg-slate-800 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-calendar-check text-emerald-400"></i>
+          <span>3. Cơ Hội Tháng</span>
         </button>
-        <button onclick="switchTab(4)" id="tabBtn4" class="text-slate-200 hover:bg-slate-700 py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1">
-          <i class="fa-solid fa-sliders"></i>
-          <span>4. Admin Toàn Quyền</span>
+
+        <!-- 3 TAB DÀNH RIÊNG CHO ADMIN (ẨN MẶC ĐỊNH) -->
+        <button onclick="switchTab(4)" id="tabBtn4" class="hidden admin-only-tab text-amber-200 hover:bg-slate-800 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 border border-amber-500/30">
+          <i class="fa-solid fa-lightbulb text-amber-400"></i>
+          <span>4. Kho Học Hỏi</span>
+        </button>
+        <button onclick="switchTab(5)" id="tabBtn5" class="hidden admin-only-tab text-amber-200 hover:bg-slate-800 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 border border-amber-500/30">
+          <i class="fa-solid fa-file-import text-amber-400"></i>
+          <span>5. Nạp File T-1/-2</span>
+        </button>
+        <button onclick="switchTab(6)" id="tabBtn6" class="hidden admin-only-tab text-amber-200 hover:bg-slate-800 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 border border-amber-500/30">
+          <i class="fa-solid fa-sliders text-amber-400"></i>
+          <span>6. Quản Trị</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 pt-4 space-y-5">
+  <main class="max-w-7xl mx-auto px-2.5 sm:px-4 pt-3.5 space-y-4">
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: NHẬP DATA KHÁCH HÀNG, SOÁT SỐ TRÊN CÙNG & DỰ PHÓNG DƯỚI CÙNG   -->
+    <!-- TAB 1: NHẬP NHANH MOBILE + SOÁT SỐ LEAD + DỰ PHÓNG CÙNG KỲ           -->
     <!-- ===================================================================== -->
-    <section id="tabContent1" class="space-y-5">
+    <section id="tabContent1" class="space-y-4">
 
       <!-- PHẦN A (TRÊN CÙNG): LEAD SOÁT SỐ NHẬP LIỆU HÔM NAY -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-clipboard-check text-yellow-300 text-lg"></i>
-            <div>
-              <h2 class="font-extrabold text-sm sm:text-base uppercase tracking-wide">Bảng Soát Số Nhập Liệu Hôm Nay</h2>
-              <p class="text-xs text-blue-200">Kiểm tra nhanh tổng phiếu khách hàng đã nhập và tiến độ từng Chiến Binh</p>
+        <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-xs sm:text-sm uppercase tracking-wide truncate">Soát Số Nhập Liệu Hôm Nay</h2>
+              <p class="text-[11px] text-blue-200 truncate">Tổng phiếu hôm nay & tiến độ từng Chiến Binh</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <input type="date" id="auditDateInput" onchange="renderAuditBoard()" class="bg-white/15 border border-white/30 text-white text-xs sm:text-sm font-bold rounded-lg px-2.5 py-1.5 focus:outline-none" />
-            <button onclick="copyAuditReportZalo()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input type="date" id="auditDateInput" onchange="renderAuditBoard()" class="bg-white/10 border border-white/25 text-white text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none" />
+            <button onclick="copyAuditReportZalo()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg shadow flex items-center gap-1">
               <i class="fa-solid fa-copy"></i>
-              <span>Copy báo cáo Zalo</span>
+              <span class="hidden sm:inline">Copy Zalo</span>
             </button>
           </div>
         </div>
 
-        <div class="p-4 space-y-4">
-          <!-- 4 THẺ CHỈ SỐ TỔNG QUAN -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3">
-              <div class="text-xs font-bold text-blue-700 uppercase">Tổng KH nhập ngày chọn</div>
-              <div id="statTodayCust" class="text-2xl sm:text-3xl font-black text-blue-950 mt-0.5">0</div>
-              <div id="statTodayCatCount" class="text-xs text-blue-600 font-medium mt-0.5">0 lượt nhóm hàng</div>
+        <div class="p-3 sm:p-4 space-y-3">
+          <!-- 4 CHỈ SỐ TỔNG QUAN -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-blue-700 uppercase">Khách hôm nay</div>
+              <div class="flex items-baseline justify-between mt-0.5">
+                <span id="statTodayCust" class="text-2xl font-black text-blue-950">0</span>
+                <span id="statTodayCatCount" class="text-[11px] font-bold text-blue-700">0 nhóm</span>
+              </div>
             </div>
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-              <div class="text-xs font-bold text-emerald-700 uppercase">Chiến Binh đã nhập</div>
-              <div id="statActiveStaff" class="text-2xl sm:text-3xl font-black text-emerald-950 mt-0.5">0/12</div>
-              <div id="statMissingStaff" class="text-xs text-emerald-700 font-medium mt-0.5">12 bạn chưa nhập</div>
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-emerald-700 uppercase">Chiến binh nhập</div>
+              <div class="flex items-baseline justify-between mt-0.5">
+                <span id="statActiveStaff" class="text-2xl font-black text-emerald-950">0/12</span>
+                <span id="statMissingStaff" class="text-[11px] font-bold text-emerald-700">12 chưa lên</span>
+              </div>
             </div>
-            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-              <div class="text-xs font-bold text-amber-700 uppercase">Lũy kế KH tháng này</div>
-              <div id="statMonthCust" class="text-2xl sm:text-3xl font-black text-amber-950 mt-0.5">0</div>
-              <div id="statMonthCatCount" class="text-xs text-amber-700 font-medium mt-0.5">0 lượt nhóm hàng</div>
+            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-amber-800 uppercase">Lũy kế tháng</div>
+              <div class="flex items-baseline justify-between mt-0.5">
+                <span id="statMonthCust" class="text-2xl font-black text-amber-950">0</span>
+                <span id="statMonthCatCount" class="text-[11px] font-bold text-amber-800">0 nhóm</span>
+              </div>
             </div>
-            <div class="bg-purple-50 border border-purple-200 rounded-xl p-3">
-              <div class="text-xs font-bold text-purple-700 uppercase">KH mua nhiều nhóm / 2 nơi</div>
-              <div id="statMultiInfo" class="text-xl sm:text-2xl font-black text-purple-950 mt-1">0 / 0</div>
-              <div class="text-xs text-purple-700 font-medium mt-0.5">Đa nhóm / Đến từ 2 nơi</div>
-            </div>
-          </div>
-
-          <!-- BẢNG TIẾN ĐỘ TỪNG CHIẾN BINH -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold uppercase text-slate-600">Chi tiết số lượng nhập theo từng Chiến Binh (Xếp từ cao xuống thấp):</span>
-              <span class="text-xs text-slate-500">Màu cam = Chưa có data ngày đang chọn</span>
-            </div>
-            <div id="staffAuditGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PHẦN B (Ở GIỮA): FORM NHẬP DATA KHÁCH HÀNG SAU MUA -->
-      <div class="bg-white rounded-2xl shadow-sm border-2 border-blue-200 overflow-hidden">
-        <div class="bg-yellow-400 text-slate-900 px-4 py-3 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-lg"></i>
-            <div>
-              <h2 class="font-black text-sm sm:text-base uppercase">Nhập Data Khách Hàng Sau Mua</h2>
-              <p class="text-xs font-semibold text-slate-800">Hỗ trợ 1 khách mua nhiều nhóm hàng & đến từ 2 nơi (Giữ nguyên hành chính cũ)</p>
-            </div>
-          </div>
-          <button type="button" onclick="resetCustomerForm(false)" class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-800">
-            Làm trống ô
-          </button>
-        </div>
-
-        <form id="customerForm" onsubmit="submitCustomerForm(event)" class="p-4 space-y-5">
-          <!-- DÒNG 1: NGÀY MUA + CHIẾN BINH + TÊN/SĐT KHÁCH -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">1. Ngày mua hàng <span class="text-red-600">*</span></label>
-              <input type="date" id="inpDate" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">2. Chiến Binh nhập liệu <span class="text-red-600">*</span></label>
-              <select id="inpStaff" required onchange="rememberStaff(this.value)" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold bg-white focus:border-blue-600 focus:outline-none">
-                <option value="">-- Chọn Chiến Binh --</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">3. Quý danh & Tên / SĐT khách <span class="text-red-600">*</span></label>
-              <input type="text" id="inpCustomer" required placeholder="VD: Anh Hùng 0905xxx hoặc Chị Lan" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold focus:border-blue-600 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- DÒNG 2: NƠI 1 (ĐỊA CHỈ CHÍNH - HÀNH CHÍNH CŨ) -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs sm:text-sm font-extrabold uppercase text-blue-900">
-                4. Nơi 1 — Địa chỉ ở / Khu vực chính của khách (Hành chính cũ) <span class="text-red-600">*</span>
-              </label>
-              <span id="area1Hint" class="text-xs font-semibold text-slate-500">Chọn Phường/Cụm bên dưới</span>
-            </div>
-
-            <!-- Nút chọn nhanh Phường/Cụm 1 -->
-            <div id="ward1Buttons" class="flex flex-wrap gap-1.5"></div>
-
-            <!-- Nút chọn nhanh Khu phố/Công ty thuộc Phường 1 -->
-            <div id="subArea1Wrapper" class="hidden pt-2 border-t border-slate-200 space-y-1.5">
-              <div class="text-xs font-bold text-teal-800">Chọn chi tiết Khu phố / Công ty (Nơi 1):</div>
-              <div id="subArea1Buttons" class="flex flex-wrap gap-1.5"></div>
-              <input type="text" id="inpSubArea1Custom" placeholder="Hoặc gõ tên thôn/xóm/công ty cụ thể nếu chưa có ở trên..." class="w-full mt-1.5 border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm bg-white focus:border-teal-600 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- DÒNG 3: NƠI 2 (NẾU KHÁCH ĐẾN TỪ 2 NƠI) -->
-          <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" id="togglePlace2" onchange="toggleSecondLocation()" class="w-4 h-4 accent-indigo-700 rounded" />
-                <span class="text-xs sm:text-sm font-extrabold text-indigo-950 uppercase">
-                  5. Khách đến từ 2 nơi (Thêm nơi làm việc / Công ty / Địa chỉ thứ 2)
-                </span>
-              </label>
-              <span class="text-xs text-indigo-600 font-semibold hidden sm:inline">VD: Nhà Hòa Tân Đông + Làm ở KCN</span>
-            </div>
-
-            <div id="place2Container" class="hidden space-y-3 pt-2 border-t border-indigo-200">
-              <div id="ward2Buttons" class="flex flex-wrap gap-1.5"></div>
-              <div id="subArea2Wrapper" class="hidden pt-2 border-t border-indigo-200 space-y-1.5">
-                <div class="text-xs font-bold text-indigo-800">Chọn chi tiết Khu phố / Công ty (Nơi 2):</div>
-                <div id="subArea2Buttons" class="flex flex-wrap gap-1.5"></div>
-                <input type="text" id="inpSubArea2Custom" placeholder="Hoặc gõ chi tiết nơi thứ 2..." class="w-full mt-1.5 border border-indigo-300 rounded-lg px-3 py-2 text-xs sm:text-sm bg-white focus:border-indigo-600 focus:outline-none" />
+            <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5">
+              <div class="text-[11px] font-bold text-indigo-700 uppercase">Đa nhóm / 2 nơi</div>
+              <div class="flex items-baseline justify-between mt-0.5">
+                <span id="statMultiInfo" class="text-xl font-black text-indigo-950">0 / 0</span>
+                <span class="text-[11px] font-semibold text-indigo-600">Lũy kế</span>
               </div>
             </div>
           </div>
 
-          <!-- DÒNG 4: NHÓM HÀNG KHÁCH MUA (CHỌN NHIỀU NHÓM) -->
-          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs sm:text-sm font-extrabold uppercase text-amber-950">
-                6. Nhóm hàng khách đã mua (Có thể chạm chọn NHIỀU nhóm) <span class="text-red-600">*</span>
-              </label>
-              <span id="selectedCatPreview" class="text-xs font-bold text-amber-800">Chưa chọn nhóm nào</span>
+          <!-- LƯỚI TIẾN ĐỘ TỪNG CHIẾN BINH -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase text-slate-600">Tiến độ từng Chiến Binh (Hôm nay / Tháng):</span>
+              <button type="button" onclick="toggleAuditStaffGrid()" id="btnToggleStaffGrid" class="text-[11px] font-bold text-blue-700 hover:underline">
+                Thu gọn
+              </button>
             </div>
-            <div id="categoryButtons" class="flex flex-wrap gap-2"></div>
-            <input type="text" id="inpCustomCategory" placeholder="Nhập thêm tên nhóm hàng khác nếu không có trong danh sách..." class="w-full border border-amber-300 rounded-lg px-3 py-2 text-xs sm:text-sm bg-white focus:border-amber-600 focus:outline-none" />
+            <div id="staffAuditGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHẦN B (TRỌNG TÂM MOBILE): FORM NHẬP NHANH DATA KHÁCH HÀNG SAU MUA -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-400 text-slate-950 px-3.5 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-950 text-yellow-400 flex items-center justify-center text-base shrink-0 shadow">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+              <h2 class="font-black text-sm sm:text-base uppercase leading-tight">Phiếu Nhập Nhanh Khách Sau Mua</h2>
+              <p class="text-[11px] font-bold text-slate-800">Chạm chọn nhanh • 1 khách mua nhiều nhóm & đến từ 2 nơi</p>
+            </div>
+          </div>
+          <button type="button" onclick="resetCustomerForm(false)" class="bg-slate-950/90 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">
+            Xóa chọn
+          </button>
+        </div>
+
+        <form id="customerForm" onsubmit="submitCustomerForm(event)" class="p-3.5 sm:p-5 space-y-4">
+
+          <!-- BƯỚC 1: CHIẾN BINH, NGÀY MUA & TÊN KHÁCH -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-black flex items-center justify-center">1</span>
+              <span class="text-xs sm:text-sm font-extrabold uppercase text-slate-800">Thông Tin Phiếu & Khách Hàng</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Chiến binh nhập liệu -->
+              <div>
+                <label class="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">Chiến Binh nhập <span class="text-red-600">*</span></label>
+                <div class="relative">
+                  <select id="inpStaff" required onchange="rememberStaff(this.value)" class="w-full appearance-none border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-extrabold text-slate-900 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none">
+                    <option value="">-- Chọn tên Chiến Binh --</option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down absolute right-3 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                </div>
+              </div>
+
+              <!-- Ngày mua hàng + nút chọn nhanh Hôm nay / Hôm qua -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-extrabold uppercase text-slate-600">Ngày mua <span class="text-red-600">*</span></label>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setQuickDate(0)" class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 hover:bg-blue-200">Hôm nay</button>
+                    <button type="button" onclick="setQuickDate(-1)" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 hover:bg-slate-300">Hôm qua</button>
+                  </div>
+                </div>
+                <input type="date" id="inpDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Quý danh & Tên / SĐT khách + Nút chèn nhanh quý danh -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <label class="text-[11px] font-extrabold uppercase text-slate-600">Quý danh & Tên / SĐT khách <span class="text-red-600">*</span></label>
+                <div class="flex gap-1">
+                  <button type="button" onclick="prependTitle('Anh ')" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 active:bg-blue-600 active:text-white">+ Anh</button>
+                  <button type="button" onclick="prependTitle('Chị ')" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 active:bg-blue-600 active:text-white">+ Chị</button>
+                  <button type="button" onclick="prependTitle('Cô ')" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 active:bg-blue-600 active:text-white">+ Cô</button>
+                  <button type="button" onclick="prependTitle('Chú ')" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-700 active:bg-blue-600 active:text-white">+ Chú</button>
+                </div>
+              </div>
+              <input type="text" id="inpCustomer" required placeholder="VD: Anh Hùng 0905xxx hoặc Chị Lan" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none" />
+            </div>
           </div>
 
-          <!-- DÒNG 5: KÊNH KHÁCH HÀNG BIẾT ĐẾN SIÊU THỊ (CHUẨN NN.JPG - CHỌN NHIỀU) -->
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs sm:text-sm font-extrabold uppercase text-slate-800">
-                7. Khách hàng biết đến siêu thị qua kênh nào (Chọn 1 hoặc nhiều) <span class="text-red-600">*</span>
-              </label>
-              <span id="selectedChanPreview" class="text-xs font-bold text-indigo-700">Chưa chọn kênh</span>
+          <!-- BƯỚC 2: NƠI 1 & NƠI 2 (HÀNH CHÍNH CŨ) -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-black flex items-center justify-center">2</span>
+                <span class="text-xs sm:text-sm font-extrabold uppercase text-slate-800">Địa Bàn Khách Hàng (Hành Chính Cũ) <span class="text-red-600">*</span></span>
+              </div>
+              <span id="area1Hint" class="text-[11px] font-bold text-blue-700"></span>
             </div>
+
+            <!-- Lưới Phường/Cụm Nơi 1: 2 cột trên mobile, 3 cột trên tablet/PC -->
+            <div id="ward1Buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+            <!-- Khu phố / Công ty thuộc Nơi 1 -->
+            <div id="subArea1Wrapper" class="hidden pt-2.5 border-t border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-teal-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Chọn Khu phố / Công ty cụ thể (Nơi 1):</span>
+              </div>
+              <div id="subArea1Buttons" class="flex flex-wrap gap-1.5"></div>
+              <input type="text" id="inpSubArea1Custom" placeholder="Hoặc gõ tên xóm/thôn/công ty cụ thể..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:border-teal-600 focus:outline-none" />
+            </div>
+
+            <!-- Công tắc Nơi 2 (Khách đến từ 2 nơi) -->
+            <div class="pt-2 border-t border-slate-200">
+              <label class="flex items-center justify-between cursor-pointer bg-indigo-50/80 border border-indigo-200 rounded-xl px-3 py-2.5">
+                <div class="pr-2">
+                  <div class="text-xs sm:text-sm font-extrabold text-indigo-950">Khách đến từ 2 nơi?</div>
+                  <div class="text-[11px] text-indigo-700">Bật nếu khách ở 1 nơi và làm việc/buôn bán ở nơi thứ 2</div>
+                </div>
+                <input type="checkbox" id="togglePlace2" onchange="toggleSecondLocation()" class="w-5 h-5 accent-indigo-700 rounded shrink-0" />
+              </label>
+
+              <div id="place2Container" class="hidden mt-2.5 p-2.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-2.5">
+                <div class="text-xs font-extrabold text-indigo-900">Chọn Phường / Cụm thứ 2:</div>
+                <div id="ward2Buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+                <div id="subArea2Wrapper" class="hidden pt-2 border-t border-indigo-200 space-y-1.5">
+                  <div class="text-xs font-bold text-indigo-800">Chọn chi tiết Khu phố / Công ty (Nơi 2):</div>
+                  <div id="subArea2Buttons" class="flex flex-wrap gap-1.5"></div>
+                  <input type="text" id="inpSubArea2Custom" placeholder="Hoặc gõ chi tiết nơi thứ 2..." class="w-full border border-indigo-300 rounded-xl px-3 py-2 text-xs bg-white focus:border-indigo-600 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BƯỚC 3: NHÓM HÀNG KHÁCH MUA (CHỌN 1 HOẶC NHIỀU NHÓM) -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center">3</span>
+                <span class="text-xs sm:text-sm font-extrabold uppercase text-amber-950">Nhóm Hàng Đã Mua (Chọn Nhiều) <span class="text-red-600">*</span></span>
+              </div>
+              <span id="selectedCatPreview" class="text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0 nhóm</span>
+            </div>
+
+            <div id="categoryButtons" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+            <input type="text" id="inpCustomCategory" placeholder="+ Nhập thêm nhóm hàng khác (nếu có)..." class="w-full border border-amber-300 rounded-xl px-3 py-2 text-xs sm:text-sm bg-white focus:border-amber-600 focus:outline-none" />
+          </div>
+
+          <!-- BƯỚC 4: KÊNH KHÁCH HÀNG BIẾT ĐẾN SIÊU THỊ -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-indigo-700 text-white text-xs font-black flex items-center justify-center">4</span>
+                <span class="text-xs sm:text-sm font-extrabold uppercase text-slate-800">Khách Biết Đến Siêu Thị Qua Kênh Nào? <span class="text-red-600">*</span></span>
+              </div>
+              <span id="selectedChanPreview" class="text-[11px] font-extrabold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">0 kênh</span>
+            </div>
+
             <div id="channelButtons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+
             <div class="flex items-center gap-2 pt-1">
-              <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer shrink-0">
-                <input type="checkbox" id="chkOtherChannel" onchange="toggleOtherChannelInput()" class="w-4 h-4 accent-indigo-700" />
+              <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer shrink-0">
+                <input type="checkbox" id="chkOtherChannel" onchange="toggleOtherChannelInput()" class="w-4 h-4 accent-indigo-700 rounded" />
                 <span>Mục khác:</span>
               </label>
-              <input type="text" id="inpOtherChannel" disabled placeholder="Gõ kênh khác (VD: Zalo OA, Xe loa, Hội chợ...)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm bg-slate-100 disabled:opacity-60 focus:bg-white focus:border-indigo-600 focus:outline-none" />
+              <input type="text" id="inpOtherChannel" disabled placeholder="Gõ kênh khác (VD: Zalo OA, Xe loa...)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-100 disabled:opacity-60 focus:bg-white focus:border-indigo-600 focus:outline-none" />
             </div>
           </div>
 
-          <!-- DÒNG 6: GHI CHÚ & NÚT LƯU -->
-          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-            <div class="flex-1">
-              <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">8. Ghi chú thêm (Tùy chọn)</label>
-              <input type="text" id="inpNote" placeholder="VD: Khách mua trả chậm, hẹn tháng sau mua thêm máy lạnh..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:border-blue-600 focus:outline-none" />
-            </div>
-            <button type="submit" id="btnSubmitCustomer" class="bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-black text-sm sm:text-base px-6 py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-              <i class="fa-solid fa-paper-plane"></i>
+          <!-- GHI CHÚ & NÚT LƯU DATA -->
+          <div class="space-y-3 pt-1">
+            <input type="text" id="inpNote" placeholder="Ghi chú thêm (Tùy chọn: VD khách mua trả chậm, hẹn tháng sau mua máy lạnh...)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-white focus:border-blue-600 focus:outline-none" />
+
+            <button type="submit" id="btnSubmitCustomer" class="w-full bg-gradient-to-r from-blue-700 to-indigo-800 hover:from-blue-800 hover:to-indigo-900 active:scale-[0.99] text-white font-black text-sm sm:text-base py-3.5 px-6 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-circle-check text-lg text-yellow-300"></i>
               <span>LƯU DATA KHÁCH HÀNG</span>
             </button>
           </div>
@@ -261,50 +360,59 @@
 
       <!-- PHẦN C (DƯỚI CÙNG): DỰ PHÓNG TĂNG GIẢM KH TẠI TỪNG KV VÀ NHÓM HÀNG SO VỚI THÁNG -2, THÁNG -1 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-chart-line text-emerald-400 text-lg"></i>
-            <div>
-              <h2 class="font-extrabold text-sm sm:text-base uppercase">Dự Phóng Tăng / Giảm Khách Hàng Cùng Kỳ (Tháng -2 • Tháng -1 • Tháng Này)</h2>
-              <p id="forecastFormulaNote" class="text-xs text-slate-300">Đang tính hệ số dự phóng theo tiến độ ngày trong tháng</p>
-            </div>
+        <div class="bg-slate-900 text-white px-3.5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-xs sm:text-base uppercase flex items-center gap-2">
+              <i class="fa-solid fa-chart-line text-emerald-400"></i>
+              <span>Dự Phóng Tăng / Giảm Cùng Kỳ (Tháng -2 • Tháng -1 • Tháng Này)</span>
+            </h2>
+            <p id="forecastFormulaNote" class="text-[11px] text-slate-300 mt-0.5">Đang tính hệ số dự phóng theo tiến độ ngày</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="forecastModeSelect" onchange="renderForecastTables()" class="bg-slate-800 border border-slate-600 text-yellow-300 text-xs sm:text-sm font-bold rounded-lg px-2.5 py-1.5 focus:outline-none">
-              <option value="runrate">Chế độ: Dự phóng cả tháng (Run-rate)</option>
-              <option value="mtd">Chế độ: So sánh lũy kế cùng ngày (MTD)</option>
+          <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <select id="forecastModeSelect" onchange="renderForecastTables()" class="flex-1 sm:flex-none bg-slate-800 border border-slate-600 text-yellow-300 text-xs font-bold rounded-xl px-2.5 py-2 focus:outline-none">
+              <option value="runrate">Dự phóng cả tháng (Run-rate)</option>
+              <option value="mtd">So sánh lũy kế cùng ngày (MTD)</option>
             </select>
-            <button onclick="runAIActionAdvisor()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>AI Gợi Ý Hành Động</span>
+            <button onclick="showRuleBasedInsights()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Soi Điểm Nóng</span>
+            </button>
+            <button onclick="copyForecastZalo()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-copy"></i>
+              <span>Copy</span>
             </button>
           </div>
         </div>
 
-        <div class="p-4 space-y-6">
-          <!-- KHUNG KẾT QUẢ PHÂN TÍCH AI (ẨN CHO TỚI KHI BẤM) -->
-          <div id="aiAdvisorBox" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 space-y-2">
+        <div class="p-3 sm:p-4 space-y-5">
+          <!-- KHUNG SOI ĐIỂM NÓNG TĂNG GIẢM (THUẦN TOÁN HỌC, KHÔNG DÙNG AI) -->
+          <div id="hotspotAdvisorBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-sm text-emerald-950 flex items-center gap-2">
-                <i class="fa-solid fa-robot text-emerald-700"></i>
-                Đề Xuất Hành Động Thực Chiến Theo Số Liệu Tăng / Giảm
+              <span class="font-extrabold text-xs sm:text-sm text-emerald-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullseye text-emerald-700"></i>
+                Tổng Hợp Nhanh Khu Vực & Nhóm Hàng Cần Tập Trung Tuần Này
               </span>
-              <button onclick="document.getElementById('aiAdvisorBox').classList.add('hidden')" class="text-xs font-bold text-slate-500 hover:text-slate-800">Đóng</button>
+              <button onclick="document.getElementById('hotspotAdvisorBox').classList.add('hidden')" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-0.5">Đóng</button>
             </div>
-            <div id="aiAdvisorContent" class="prose prose-sm max-w-none text-slate-800 text-xs sm:text-sm leading-relaxed"></div>
+            <div id="hotspotAdvisorContent" class="text-xs sm:text-sm text-slate-800 space-y-1.5 leading-relaxed"></div>
           </div>
 
-          <!-- BẢNG 1: DỰ PHÓNG TĂNG GIẢM THEO TỪNG KHU VỰC (KV) -->
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 class="font-extrabold text-sm sm:text-base text-blue-950 uppercase flex items-center gap-1.5">
+          <!-- 1. DỰ PHÓNG THEO KHU VỰC (HIỂN THỊ DẠNG THẺ GỌN TRÊN MOBILE, BẢNG RỘNG TRÊN PC) -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h3 class="font-extrabold text-xs sm:text-sm text-blue-950 uppercase flex items-center gap-1.5">
                 <i class="fa-solid fa-map-location-dot text-blue-600"></i>
-                1. Dự Phóng Tăng / Giảm Khách Hàng Theo Khu Vực (Bấm vào KV để xem chi tiết Khu phố & Đối thủ)
+                <span>1. Dự Phóng Theo Khu Vực (Chạm vào KV để xem chi tiết Khu phố)</span>
               </h3>
-              <span class="text-xs text-slate-500">Bao gồm cả lượt khách Nơi 1 & Nơi 2</span>
+              <span class="text-[11px] text-slate-500">Tính đủ cả Nơi 1 & Nơi 2</span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+
+            <!-- Giao diện Mobile Cards (< 768px) — Không bao giờ bị rớt chữ dọc -->
+            <div id="areaForecastMobileCards" class="md:hidden space-y-2"></div>
+
+            <!-- Giao diện Desktop Table (>= 768px) -->
+            <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-extrabold">
                     <th class="py-2.5 px-3">Khu vực (Phường / Cụm)</th>
@@ -322,17 +430,22 @@
             </div>
           </div>
 
-          <!-- BẢNG 2: DỰ PHÓNG TĂNG GIẢM THEO TỪNG NHÓM HÀNG -->
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 class="font-extrabold text-sm sm:text-base text-amber-950 uppercase flex items-center gap-1.5">
+          <!-- 2. DỰ PHÓNG THEO NHÓM HÀNG -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h3 class="font-extrabold text-xs sm:text-sm text-amber-950 uppercase flex items-center gap-1.5">
                 <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
-                2. Dự Phóng Tăng / Giảm Theo Từng Nhóm Hàng
+                <span>2. Dự Phóng Theo Nhóm Hàng</span>
               </h3>
-              <span class="text-xs text-slate-500">1 khách mua nhiều nhóm được tính đủ cho từng nhóm</span>
+              <span class="text-[11px] text-slate-500">1 khách mua nhiều nhóm tính đủ từng nhóm</span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+
+            <!-- Giao diện Mobile Cards (< 768px) -->
+            <div id="categoryForecastMobileCards" class="md:hidden space-y-2"></div>
+
+            <!-- Giao diện Desktop Table (>= 768px) -->
+            <div class="hidden md:block overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-extrabold">
                     <th class="py-2.5 px-3">Nhóm hàng</th>
@@ -353,13 +466,102 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: CƠ HỘI & HÀNH ĐỘNG CŨ SHOP MÌNH, SHOP KHÁC, SHOP TỈNH KHÁC     -->
+    <!-- TAB 2 (CÔNG KHAI): BẢN ĐỒ HÀNH CHÍNH & THÔNG TIN PHƯỜNG (DARK THEME)   -->
     <!-- ===================================================================== -->
-    <section id="tabContent2" class="hidden space-y-5">
+    <section id="tabContent2" class="hidden dark-board rounded-2xl p-3.5 sm:p-5 shadow-xl border border-slate-800 space-y-4">
+      <!-- Tiêu đề & Ô tìm kiếm -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <h2 class="font-black text-base sm:text-xl text-yellow-400 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-map-marked-alt"></i>
+            <span>Bản Đồ Hành Chính & Thị Phần Địa Phương 7266 (Cập Nhật Sau Sáp Nhập)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Tổng hợp dữ liệu chính xác từ Nghị quyết 1660/NQ-UBTVQH15 (Tỉnh Đắk Lắk mới) kết hợp khảo sát thực địa & quy chuẩn treo 130 phướn của ĐMX 7266.
+          </p>
+        </div>
+        <div class="relative w-full md:w-72 shrink-0">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+          <input type="text" id="wardSearchInput" oninput="renderWardCardsTab()" placeholder="Tìm khu phố, chợ, công ty, đối thủ..." class="w-full bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-xl pl-8 pr-3 py-2 text-xs sm:text-sm focus:border-yellow-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- 3 THẺ TỔNG QUAN ĐƠN VỊ HÀNH CHÍNH SAU SÁP NHẬP -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-sm text-amber-400">1. Phường Hòa Hiệp (Tỉnh Đắk Lắk)</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Sáp nhập <b>P. Hòa Hiệp Trung + P. Hòa Hiệp Nam + P. Hòa Hiệp Bắc</b> • <b>40,81 km²</b> • <b>53.597 dân</b> (14 khu phố).
+          </p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Trọng điểm: KCN Hòa Hiệp (13 Cty, ~6.500 CN), Rapexco & Anhuco (~1.700 CN), Cảng cá Phú Lạc, Chợ Phú Hiệp, Quy hoạch KĐT 445ha & ICD Đông Hòa 67ha.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-sm text-sky-400">2. Phường Đông Hòa (Tỉnh Đắk Lắk)</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Sáp nhập <b>P. Hòa Vinh + P. Hòa Xuân Tây + Xã Hòa Tân Đông</b> • <b>77,54 km²</b> • <b>47.632 dân</b> (15 khu phố).
+          </p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Trọng điểm: Trung tâm hành chính công chức Hòa Vinh (KP 1–5), vùng lúa thuần nông Hòa Tân Đông, trục QL1A Hòa Xuân Tây.
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-extrabold text-sm text-emerald-400">3. Xã Hòa Xuân (Tỉnh Đắk Lắk)</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Sáp nhập <b>Xã Hòa Tâm + Xã Hòa Xuân Đông + Xã Hòa Xuân Nam</b> • <b>129,33 km²</b> • <b>22.962 dân</b> (9 thôn).
+          </p>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Trọng điểm: Cảng Vũng Rô, Bãi Môn - Mũi Điện, vùng lúa Hòa Xuân Đông, siêu dự án KCN Hòa Tâm (491,87ha) & Bến cảng Bãi Gốc (306,91ha).
+          </p>
+        </div>
+      </div>
+
+      <!-- LƯỚI CHI TIẾT TỪNG CỤM ĐỊA BÀN -->
+      <div id="wardDetailCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3 (CÔNG KHAI): TIMELINE CƠ HỘI CHÍNH TỪNG THÁNG QUANH NĂM (7266)  -->
+    <!-- ===================================================================== -->
+    <section id="tabContent3" class="hidden dark-board rounded-2xl p-3.5 sm:p-5 shadow-xl border border-slate-800 space-y-4">
+      <div class="border-b border-slate-800 pb-3.5 space-y-3">
+        <div>
+          <h2 class="font-black text-base sm:text-xl text-emerald-400 uppercase flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Timeline Cơ Hội & Hành Động Thực Chiến Quanh Năm (7266)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Đúc kết toàn bộ lịch mùa vụ địa phương (Lương KCN 5–10 & 15, Tàu cá vào bờ 10–15 ÂL, Vụ lúa Đông Xuân/Hè Thu, Đại lễ, Mùa mưa, Nhà mới) từ dữ liệu thực chiến 7266.
+          </p>
+        </div>
+
+        <!-- THANH LỌC THÁNG / CHU KỲ -->
+        <div class="flex flex-wrap gap-1.5" id="seasonFilterBar">
+          <button onclick="filterSeason('ALL')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">Tất cả 12 tháng</button>
+          <button onclick="filterSeason('Định kỳ')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Định kỳ</button>
+          <button onclick="filterSeason('Tháng 1-2')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 1-2</button>
+          <button onclick="filterSeason('Tháng 3-4')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 3-4</button>
+          <button onclick="filterSeason('Tháng 5-6')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 5-6</button>
+          <button onclick="filterSeason('Tháng 7-8')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 7-8</button>
+          <button onclick="filterSeason('Tháng 9-10')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 9-10</button>
+          <button onclick="filterSeason('Tháng 11-12')" class="season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">Tháng 11-12</button>
+        </div>
+      </div>
+
+      <div id="seasonalOpportunitiesGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4 (CHỈ HIỆN KHI ADMIN ĐĂNG NHẬP): KHO CƠ HỘI & HÀNH ĐỘNG HỌC HỎI  -->
+    <!-- ===================================================================== -->
+    <section id="tabContent4" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-indigo-900 text-white px-4 py-3">
-          <h2 class="font-extrabold text-sm sm:text-base uppercase">Ghi Nhận Cơ Hội & Hành Động Học Hỏi (Shop Mình • Shop Bạn • Tỉnh Khác)</h2>
-          <p class="text-xs text-indigo-200">Lưu giữ các cách làm hay, chương trình kéo khách hiệu quả để nhân rộng tại ĐMX 7266</p>
+        <div class="bg-indigo-950 text-white px-4 py-3">
+          <h2 class="font-extrabold text-sm sm:text-base uppercase">Kho Cơ Hội & Hành Động Học Hỏi (Shop Mình • Shop Bạn • Tỉnh Khác)</h2>
+          <p class="text-xs text-indigo-200">Lưu giữ cách làm hay, chương trình kéo khách hiệu quả của ĐMX 7266 và các shop khác</p>
         </div>
 
         <form onsubmit="submitActionForm(event)" class="p-4 space-y-3 border-b border-slate-200 bg-slate-50">
@@ -375,11 +577,11 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Tên Shop / Tỉnh / Nguồn</label>
-              <input type="text" id="actShopSource" placeholder="VD: ĐMX 7266, ĐMX Tuy Hòa, Shop Bình Định..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+              <input type="text" id="actShopSource" placeholder="VD: ĐMX 7266, ĐMX Tuy Hòa..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Khu vực / Nhóm hàng trọng tâm</label>
-              <input type="text" id="actTargetFocus" placeholder="VD: KCN Hòa Hiệp Bắc - Máy lạnh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+              <input type="text" id="actTargetFocus" placeholder="VD: KCN Hòa Hiệp - Máy lạnh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Trạng thái triển khai</label>
@@ -395,7 +597,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Chi tiết cơ hội / Cách làm hay <span class="text-red-600">*</span></label>
-              <textarea id="actContent" rows="2" required placeholder="Mô tả cách triển khai (VD: Phát tờ rơi giờ tan ca cổng Bá Hải + tặng phiếu giảm 300k cho công nhân...)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></textarea>
+              <textarea id="actContent" rows="2" required placeholder="Mô tả cách triển khai thực tế..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></textarea>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Kết quả đạt được / Kỳ vọng</label>
@@ -412,7 +614,6 @@
           </div>
         </form>
 
-        <!-- BỘ LỌC & DANH SÁCH HÀNH ĐỘNG -->
         <div class="p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1.5">
@@ -431,18 +632,16 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 3: ADMIN NẠP FILE THÁNG -1/-2, DANH SÁCH KHÁCH & TÀI NGUYÊN ĐỊA BÀN -->
+    <!-- TAB 5 (CHỈ HIỆN KHI ADMIN ĐĂNG NHẬP): NẠP FILE THÁNG -1/-2 & LỊCH SỬ  -->
     <!-- ===================================================================== -->
-    <section id="tabContent3" class="hidden space-y-5">
-
-      <!-- KHỐI 1: NẠP FILE DỮ LIỆU THÁNG -1 VÀ THÁNG -2 (CHO ADMIN) -->
+    <section id="tabContent5" class="hidden space-y-4">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <div class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="font-extrabold text-sm sm:text-base uppercase">Nạp Dữ Liệu Cùng Kỳ Tháng -1 & Tháng -2 (Dành Cho Admin)</h2>
-            <p class="text-xs text-slate-300">Hỗ trợ tải lên file Excel (.xlsx, .xls, .csv) hoặc dán bảng trực tiếp từ Excel/Google Sheets</p>
+            <h2 class="font-extrabold text-sm sm:text-base uppercase">Nạp Dữ Liệu Cùng Kỳ Tháng -1 & Tháng -2 (Admin)</h2>
+            <p class="text-xs text-slate-300">Tải lên file Excel (.xlsx, .xls, .csv) hoặc dán bảng trực tiếp từ Excel/Google Sheets</p>
           </div>
-          <button onclick="exportAllExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5">
+          <button onclick="exportAllExcel()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
             <i class="fa-solid fa-file-excel"></i>
             <span>Xuất toàn bộ Excel</span>
           </button>
@@ -462,42 +661,20 @@
               </select>
             </div>
             <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="w-full text-xs sm:text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 bg-white border border-slate-300 rounded-xl p-1.5" />
-            <p class="text-xs text-slate-500">Cột chuẩn tự nhận diện: Ngày mua, Phường/Xã, Khu phố, Nhóm hàng, Kênh (tương thích file Google Form cũ).</p>
+            <p class="text-xs text-slate-500">Tự động nhận diện cột: Ngày mua, Phường/Xã, Khu phố, Nhóm hàng, Kênh (tương thích file Google Form cũ).</p>
           </div>
 
           <div class="space-y-3 border border-slate-200 rounded-xl p-3.5 bg-slate-50">
             <div class="font-extrabold text-sm text-slate-800">Cách 2: Dán nhanh bảng copy từ Excel / Sheets</div>
-            <textarea id="pasteTableInput" rows="3" placeholder="Copy các dòng từ Excel/Sheets rồi bấm Ctrl+V dán vào đây (Thứ tự cột: Ngày | Nhân viên | Tên KH | Phường | Khu phố | Nhóm hàng | Kênh)..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-white"></textarea>
-            <button onclick="handlePastedTable()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-lg">
+            <textarea id="pasteTableInput" rows="3" placeholder="Copy các dòng từ Excel/Sheets rồi bấm Ctrl+V dán vào đây (Cột: Ngày | Nhân viên | Tên KH | Phường | Khu phố | Nhóm hàng | Kênh)..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs bg-white"></textarea>
+            <button onclick="handlePastedTable()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
               Xử lý & Nạp dữ liệu vừa dán
             </button>
           </div>
         </div>
       </div>
 
-      <!-- KHỐI 2: BẢNG TÀI NGUYÊN ĐỊA BÀN HÀNH CHÍNH CŨ (CHUẨN TAINGUYEN.JPG) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-amber-500 text-slate-950 px-4 py-3">
-          <h2 class="font-black text-sm sm:text-base uppercase">Tài Nguyên Địa Bàn & Đặc Điểm Dân Cư (Hành Chính Cũ)</h2>
-          <p class="text-xs font-semibold text-slate-900">Dữ liệu gốc phục vụ phân tích thị trường, chọn điểm phát tờ rơi, treo phướn và đối phó đối thủ</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-yellow-200 text-slate-900 font-extrabold border-b border-yellow-300">
-                <th class="py-2.5 px-3">Phường / Cụm</th>
-                <th class="py-2.5 px-3">Chi tiết Khu phố / Công ty</th>
-                <th class="py-2.5 px-2 text-center">Khoảng cách</th>
-                <th class="py-2.5 px-2 text-right">Dân số / Quy mô</th>
-                <th class="py-2.5 px-3">Đặc điểm dân cư & Đối thủ</th>
-              </tr>
-            </thead>
-            <tbody id="areaResourceBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- KHỐI 3: DANH SÁCH DATA KHÁCH HÀNG THÁNG HIỆN TẠI -->
+      <!-- DANH SÁCH CHI TIẾT KHÁCH HÀNG THÁNG HIỆN TẠI -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="bg-slate-800 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-extrabold text-sm uppercase">Danh Sách Chi Tiết Khách Hàng Tháng Này</h2>
@@ -524,87 +701,69 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 4: QUẢN TRỊ TOÀN QUYỀN (SUPER ADMIN)                              -->
+    <!-- TAB 6 (CHỈ HIỆN KHI ADMIN ĐĂNG NHẬP): QUẢN TRỊ CẤU HÌNH TOÀN QUYỀN    -->
     <!-- ===================================================================== -->
-    <section id="tabContent4" class="hidden space-y-5">
-      <div id="adminLockedNotice" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center space-y-3">
-        <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl">
-          <i class="fa-solid fa-shield-halved"></i>
+    <section id="tabContent6" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
+        <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-900 border-b pb-2">1. Cấu Hình Kết Nối Google Apps Script & Mã PIN Admin</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Link Web App Apps Script (/exec)</label>
+            <input type="text" id="cfgGasUrl" oninput="localStorage.setItem('DMX7266_GAS_URL', this.value.trim())" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Đổi Mã PIN Quản Trị (Mặc định: 7266)</label>
+            <input type="text" id="cfgNewPin" placeholder="Nhập PIN mới (tối thiểu 4 số)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
+          </div>
         </div>
-        <h2 class="font-black text-lg text-slate-900">Khu Vực Quản Trị Toàn Quyền (Admin)</h2>
-        <p class="text-sm text-slate-600 max-w-md mx-auto">Mở khóa bằng Mã PIN Quản trị để thêm/bớt Chiến Binh, chỉnh sửa Địa bàn hành chính cũ, Nhóm hàng, Kênh tiếp cận và cấu hình kết nối Cloud.</p>
-        <button onclick="openAdminModal()" class="bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-sm px-6 py-2.5 rounded-xl shadow">
-          Mở Khóa Quản Trị Ngay
-        </button>
       </div>
 
-      <div id="adminPanelContent" class="hidden space-y-5">
-        <!-- CẤU HÌNH KẾT NỐI CLOUD & BẢO MẬT -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-4">
-          <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-900 border-b pb-2">1. Cấu Hình Kết Nối Apps Script & Bảo Mật Cloud</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Link Web App Apps Script (/exec)</label>
-              <input type="text" id="cfgGasUrl" oninput="localStorage.setItem('DMX7266_GAS_URL', this.value.trim())" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Gemini API Key (Lưu bảo mật trên Cloud)</label>
-              <input type="password" id="cfgGeminiKey" placeholder="Dán AIzaSy... (Để trống nếu giữ nguyên)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Đổi Mã PIN Quản Trị (Mặc định: 7266)</label>
-              <input type="text" id="cfgNewPin" placeholder="Nhập PIN mới (tối thiểu 4 số)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm" />
-            </div>
-          </div>
-        </div>
-
-        <!-- QUẢN LÝ DANH MỤC ĐỘNG (CHIẾN BINH, NHÓM HÀNG, KÊNH) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <h3 class="font-extrabold text-sm uppercase text-blue-900">2. Danh Sách Chiến Binh</h3>
-            <div class="flex gap-1.5">
-              <input type="text" id="newStaffName" placeholder="Tên Chiến Binh mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
-              <button onclick="addConfigItem('staffList', 'newStaffName')" class="bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
-            </div>
-            <div id="adminStaffList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <h3 class="font-extrabold text-sm uppercase text-amber-900">3. Danh Mục Nhóm Hàng</h3>
-            <div class="flex gap-1.5">
-              <input type="text" id="newCatName" placeholder="Tên Nhóm hàng mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
-              <button onclick="addConfigItem('categoryList', 'newCatName')" class="bg-amber-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
-            </div>
-            <div id="adminCatList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-            <h3 class="font-extrabold text-sm uppercase text-indigo-900">4. Kênh Tiếp Cận Khách Hàng</h3>
-            <div class="flex gap-1.5">
-              <input type="text" id="newChanName" placeholder="Tên Kênh mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
-              <button onclick="addConfigItem('channelList', 'newChanName')" class="bg-indigo-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
-            </div>
-            <div id="adminChanList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- QUẢN LÝ ĐỊA BÀN HÀNH CHÍNH CŨ -->
+      <!-- QUẢN LÝ DANH MỤC ĐỘNG -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-900">5. Điều Chỉnh Cụm Địa Bàn & Khu Phố (Hành Chính Cũ)</h3>
-            <button onclick="addNewAreaBlock()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-              + Thêm Cụm Địa Bàn
-            </button>
+          <h3 class="font-extrabold text-sm uppercase text-blue-900">2. Danh Sách Chiến Binh</h3>
+          <div class="flex gap-1.5">
+            <input type="text" id="newStaffName" placeholder="Tên Chiến Binh mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+            <button onclick="addConfigItem('staffList', 'newStaffName')" class="bg-blue-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
           </div>
-          <div id="adminAreasEditor" class="space-y-3"></div>
+          <div id="adminStaffList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
         </div>
 
-        <div class="flex justify-end">
-          <button onclick="saveAllAdminSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base px-8 py-3 rounded-xl shadow-lg flex items-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span>LƯU TOÀN BỘ CẤU HÌNH LÊN CLOUD</span>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h3 class="font-extrabold text-sm uppercase text-amber-900">3. Danh Mục Nhóm Hàng</h3>
+          <div class="flex gap-1.5">
+            <input type="text" id="newCatName" placeholder="Tên Nhóm hàng mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+            <button onclick="addConfigItem('categoryList', 'newCatName')" class="bg-amber-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
+          </div>
+          <div id="adminCatList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h3 class="font-extrabold text-sm uppercase text-indigo-900">4. Kênh Tiếp Cận Khách Hàng</h3>
+          <div class="flex gap-1.5">
+            <input type="text" id="newChanName" placeholder="Tên Kênh mới..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm" />
+            <button onclick="addConfigItem('channelList', 'newChanName')" class="bg-indigo-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg">Thêm</button>
+          </div>
+          <div id="adminChanList" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- QUẢN LÝ ĐỊA BÀN HÀNH CHÍNH CŨ & KẾ HOẠCH TUYẾN PHƯỚN -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm sm:text-base uppercase text-slate-900">5. Điều Chỉnh Cụm Địa Bàn, Khu Phố & Tuyến Phướn</h3>
+          <button onclick="addNewAreaBlock()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+            + Thêm Cụm Địa Bàn
           </button>
         </div>
+        <div id="adminAreasEditor" class="space-y-3"></div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="saveAllAdminSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base px-8 py-3 rounded-xl shadow-lg flex items-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>LƯU TOÀN BỘ CẤU HÌNH LÊN CLOUD</span>
+        </button>
       </div>
     </section>
 
@@ -612,7 +771,7 @@
 
   <script>
     // =========================================================================
-    // DỮ LIỆU MẶC ĐỊNH & TRẠNG THÁI HỆ THỐNG
+    // DỮ LIỆU ĐỊA BÀN & TIMELINE CƠ HỘI THỰC CHIẾN QUANH NĂM 7266
     // =========================================================================
     const FALLBACK_DATA = {
       currentData: [],
@@ -620,22 +779,231 @@
       prev2Data: [],
       actions: [],
       areas: [
-        { ward: 'Hòa Hiệp Trung (Cụm Phú Hiệp)', subAreas: ['Phú Hiệp 1', 'Phú Hiệp 2', 'Phú Hiệp 3', 'Phú Hòa'], distanceKm: 1, population: '25,190', notes: 'Khu tập trung ăn uống, buôn bán, tiểu thương chợ Phú Hiệp, dân cư đông đúc, thu nhập linh hoạt mỗi ngày. Có chợ Phú Thọ 3 và nhiều Homestay, 2 đầu nậu thu mua cá lớn. 1 phần công nhân KCN. Đối thủ lớn: Vũ Diệu' },
-        { ward: 'Hòa Hiệp Trung (Cụm Phú Thọ)', subAreas: ['Phú Thọ 1', 'Phú Thọ 2', 'Phú Thọ 3', 'Phú Thọ'], distanceKm: 2, population: '25,190', notes: 'Khu tập trung ăn uống, buôn bán, tiểu thương chợ Phú Hiệp, dân cư đông đúc, thu nhập linh hoạt mỗi ngày. Có chợ Phú Thọ 3 và nhiều Homestay, 2 đầu nậu thu mua cá lớn. 1 phần công nhân KCN. Đối thủ lớn: Vũ Diệu' },
-        { ward: 'Hòa Hiệp Bắc', subAreas: ['Phước Lâm', 'Mỹ Hòa', 'Uất Lâm'], distanceKm: 2.5, population: '9,772', notes: 'Làm nông nghiệp, chăn nuôi; 1 phần làm công nhân KCN. Tập trung kinh doanh buôn bán thiết bị điện và xây dựng, quán ăn/Coffee nhiều. Có 1 chợ lớn, 1 chợ xóm. Đối thủ: Thanh Trọng' },
-        { ward: 'Khu Công Nghiệp Hòa Hiệp Bắc', subAreas: ['Công ty TNHH MTV Masan Brewery PY', 'Công ty Cổ phần Bá Hải', 'Công ty TNHH Thủy sản Phúc Nguyên', 'Công ty TNHH SX & TM Hoàng Long Vi Na', 'Công ty TNHH SX & TM San Hua', 'Công ty TNHH Xin Bang', 'Công ty TNHH Mose Việt Nam', 'Công ty TNHH Concept Eyewear Manufacture VN', 'Công ty TNHH Harry&', 'Công ty TNHH Thủy sản Hồng Ngọc', 'Công ty TNHH Công nghiệp Semco Phú Yên', 'Công ty CP Công nghiệp Gỗ Trường Thành'], distanceKm: 3, population: '13 công ty lớn (Khoảng 6500 CN)', notes: 'Công nhân các công ty. Thu nhập nhận lương tháng cố định (mùng 5-10). Nhu cầu mua trả chậm cao, ít thời gian rảnh do tăng ca nhiều. 2 cổng 1 chợ lớn' },
-        { ward: 'Hòa Hiệp Nam', subAreas: ['Thọ Lâm', 'Đa Ngư', 'Phú Lạc'], distanceKm: 4.5, population: '11,196', notes: 'Ven biển, đánh bắt thủy hải sản, buôn bán nhỏ, thu nhập theo chuyến biển. 1 phần công nhân KCN. Có nhiều hộ buôn hải sản lớn. Có cảng cá lớn. Có 1 Chợ lớn và 2 Công ty lớn. Đối thủ: Sinh Phúc Khang' },
-        { ward: 'Hòa Vinh', subAreas: ['Khu phố 5', 'Khu phố 3', 'Khu phố 2', 'Khu phố 1'], distanceKm: 5, population: '14,700', notes: 'Trung tâm thị xã, cán bộ viên chức, kinh doanh buôn bán sầm uất, thu nhập tốt và ổn định. Làm ở Tuy Hòa nhiều. Có 1 chợ lớn, 1 chợ xóm. Đối thủ: Lam Sơn' },
-        { ward: 'Hòa Tân Đông', subAreas: ['Phú Lương', 'Phú Đa', 'Cảnh Phước'], distanceKm: 9, population: '11,594', notes: 'Thuần nông (trồng trọt, chăn nuôi), người già và trẻ em ở nhà nhiều, thanh niên đi làm xa. Có 2 chợ lớn. Đối thủ: Lam Sơn' },
-        { ward: 'Rapexco Hòa Hiệp và Công ty may Anhuco', subAreas: ['Công ty Rapexco Hòa Hiệp', 'Công ty may Anhuco'], distanceKm: 9, population: '1,700', notes: 'Công nhân các công ty: thu nhập nhận lương tháng cố định ngày 15; nhu cầu mua trả chậm cao. Làm giờ hành chính nhiều ít tăng ca. Có chợ xóm' },
-        { ward: 'Hòa Tâm', subAreas: ['Phước Tân', 'Phước Long', 'Phước Lộc'], distanceKm: 11, population: '2,071', notes: 'Gần biển, dịch vụ du lịch, đánh bắt và làm nông xen kẽ. 1 phần công nhân KCN. Vị trí địa lý xa giáp núi và biển thường đi Quốc lộ 1a hoặc chạy thẳng ra Tuy Hòa nhiều. Không có chợ lớn. Đối thủ: Lộc Loan' }
+        {
+          ward: 'Hòa Hiệp Trung (Cụm Phú Hiệp)',
+          mergedLabel: 'Phường Hòa Hiệp (Trung tâm) • Cụm Hòa Hiệp Trung cũ — Trụ sở UBND P. Hòa Hiệp',
+          subAreas: ['Phú Hiệp 1', 'Phú Hiệp 2', 'Phú Hiệp 3', 'Phú Hòa'],
+          distanceKm: 1,
+          population: '25,190 dân cụm HHT (53.597 dân toàn P. Hòa Hiệp)',
+          notes: 'Trung tâm sầm uất nhất; tập trung ăn uống, buôn bán, tiểu thương Chợ Phú Hiệp, nhiều Homestay, 2 đầu nậu thu mua cá lớn, 1 phần công nhân KCN. Đối thủ lớn: Vũ Diệu.',
+          plan7266: 'Phát tờ rơi sáng tại Chợ Phú Hiệp từ 7h00 + phát loa 15p + mời quét Zalo OA. Treo phướn ngang trục Đường 29, Trần Phú, Hùng Vương, cây xăng Phú Hiệp. Hoạt náo trước siêu thị giờ cao điểm.',
+          bannerRoute: 'Đường 29 (ngã 4 đường sắt -> Trần Phú), Chợ Phú Hiệp, HDBank, VietinBank, Đường Võ Nguyên Giáp -> Cây xăng Phú Hiệp.',
+          teamInCharge: 'Cường, Quanh, Chị Minh'
+        },
+        {
+          ward: 'Hòa Hiệp Trung (Cụm Phú Thọ)',
+          mergedLabel: 'Phường Hòa Hiệp (Cụm Phú Thọ) • Cụm Phú Thọ — Hòa Hiệp Trung cũ',
+          subAreas: ['Phú Thọ', 'Phú Thọ 1', 'Phú Thọ 2', 'Phú Thọ 3'],
+          distanceKm: 2,
+          population: '25,190 dân cụm HHT',
+          notes: 'Khu dân cư ven biển & tiểu thương Chợ Phú Thọ 3, gần trường THPT Nguyễn Văn Linh, nhiều hộ đi biển và homestay du lịch. Đối thủ lớn: Vũ Diệu.',
+          plan7266: 'Đi tờ rơi Chợ Phú Thọ 3 lúc 7h00 sáng; treo phướn ngang tại Phú Thọ 1, Phú Thọ 3 và trụ đèn đỏ gần trường Nguyễn Văn Linh; chạy Roadshow hẻm Lò 1, Lò 2, Lò 3.',
+          bannerRoute: 'Gần trường Nguyễn Văn Linh (trụ đèn đỏ) + Chợ Phú Thọ 3 (3 phướn) + tuyến Phú Thọ 1, Phú Thọ 3.',
+          teamInCharge: 'Nhật, Nhung, Cường, Chị Tú'
+        },
+        {
+          ward: 'Hòa Hiệp Bắc',
+          mergedLabel: 'Phường Hòa Hiệp (Cụm Hòa Hiệp Bắc) • Cụm Hòa Hiệp Bắc cũ — Giáp hậu cần sân bay Tuy Hòa',
+          subAreas: ['Phước Lâm', 'Mỹ Hòa', 'Uất Lâm'],
+          distanceKm: 2.5,
+          population: '9,772 dân',
+          notes: 'Làm nông nghiệp (lúa Đông Xuân thu hoạch T4–T5, Hè Thu T8–T9), chăn nuôi, 1 phần làm công nhân KCN. Kinh doanh thiết bị điện, VLXD, quán ăn/coffee nhiều. Có 1 chợ lớn + 1 chợ xóm. Đối thủ: Thanh Trọng.',
+          plan7266: 'Chạy Roadshow Hẻm, phát PMH & tờ rơi model giá rẻ nhất đón mùa thu hoạch lúa T4–5 và T8–9. Treo phướn ngang tại Mỹ Hòa và phướn bạt 60x60 tại Uất Lâm, Phước Lâm.',
+          bannerRoute: 'Mỹ Hòa (phướn ngang 2m), Uất Lâm & Phước Lâm (phướn bạt 60x60cm), trục đường Thăng Long từ Trung đoàn 910 -> ngã 4 đường sắt.',
+          teamInCharge: 'Toàn, Quyền, Hiền'
+        },
+        {
+          ward: 'Khu Công Nghiệp Hòa Hiệp Bắc',
+          mergedLabel: 'KCN Hòa Hiệp (Phường Hòa Hiệp) • KCN Hòa Hiệp 1 & 2 — Quy hoạch KĐT 445ha & ICD Đông Hòa 67ha',
+          subAreas: ['Cổng chính KCN Hòa Hiệp', 'Masan Brewery PY', 'Thủy sản Bá Hải', 'Thủy sản Phúc Nguyên', 'Thủy sản Hồng Ngọc', 'Hoàng Long Vi Na', 'San Hua', 'Xin Bang', 'Mosc VN', 'Concept Eyewear', 'Harry&', 'Semco Phú Yên', 'Gỗ Trường Thành'],
+          distanceKm: 3,
+          population: '13 công ty lớn (~6,500 công nhân)',
+          notes: 'Công nhân nhận lương cố định mùng 5–10 hàng tháng; nhu cầu mua trả chậm 0% rất cao, ít thời gian rảnh do tăng ca. Có 2 cổng & 1 chợ lớn KCN.',
+          plan7266: 'Phát tờ rơi nhấn mạnh "Trả trước 0đ - 0% lãi suất đến 12 tháng" tại cổng KCN & cổng các nhà máy lúc 16h30–17h30 từ ngày 2–9 hàng tháng (trước ngày lương mùng 5). Căng phướn ngang đối diện cổng chính.',
+          bannerRoute: 'Đường 29 từ cổng chính KCN Hòa Hiệp -> quán OK 3 Con Dê (9 phướn, 2 phướn ngã 4) + Cổng KCN.',
+          teamInCharge: 'Tân, Nhật, Nhi'
+        },
+        {
+          ward: 'Hòa Hiệp Nam',
+          mergedLabel: 'Phường Hòa Hiệp (Cụm Hòa Hiệp Nam) • Cụm Hòa Hiệp Nam cũ — Cảng cá Phú Lạc',
+          subAreas: ['Thọ Lâm', 'Đa Ngư', 'Phú Lạc'],
+          distanceKm: 4.5,
+          population: '11,196 dân',
+          notes: 'Ven biển, đánh bắt thủy hải sản, buôn bán nhỏ, thu nhập theo chuyến biển. 1 phần công nhân KCN. Có nhiều hộ buôn hải sản lớn, Cảng cá Phú Lạc lớn, 1 Chợ lớn và 2 Công ty lớn. Đối thủ: Sinh Phúc Khang.',
+          plan7266: 'Dán poster tại Cảng cá Phú Lạc, bến Đa Ngư; chạy Roadshow hẻm khi tàu cập bờ (ngày 10–15 Âm lịch & cuối tháng Âm lịch); chào hàng tủ đông trữ hải sản cho các vựa cá.',
+          bannerRoute: 'Trục đường ven biển Đa Ngư – Phú Lạc, cổng Chợ Hòa Hiệp Nam, ngã 3 Cảng cá Phú Lạc.',
+          teamInCharge: 'Tiểu Hí, Duy Nhất, Lượng'
+        },
+        {
+          ward: 'Hòa Vinh',
+          mergedLabel: 'Phường Đông Hòa (Cụm Hòa Vinh) • Trung tâm hành chính công chức Hòa Vinh cũ',
+          subAreas: ['Khu phố 1', 'Khu phố 2', 'Khu phố 3', 'Khu phố 5'],
+          distanceKm: 5,
+          population: '14,700 dân',
+          notes: 'Trung tâm thị xã cũ, cán bộ viên chức, kinh doanh buôn bán sầm uất, thu nhập tốt và ổn định. Làm ở Tuy Hòa nhiều. Có 1 chợ lớn, 1 chợ xóm. Đối thủ: Lam Sơn.',
+          plan7266: 'Đẩy mạnh truyền thông Zalo OA, Facebook địa phương và combo gia dụng/điện máy cao cấp, tivi màn hình lớn, máy lạnh Inverter. Phát tờ rơi quanh chợ Hòa Vinh cuối tuần.',
+          bannerRoute: 'Trục Quốc lộ 1A qua trung tâm Hòa Vinh, khu vực Chợ Hòa Vinh và các ngã tư chính.',
+          teamInCharge: 'Bình Thiên, Minh Tâm, Phúc Huy'
+        },
+        {
+          ward: 'Hòa Tân Đông',
+          mergedLabel: 'Phường Đông Hòa (Cụm Hòa Tân Đông) • Vùng lúa thuần nông Hòa Tân Đông cũ',
+          subAreas: ['Phú Lương', 'Phú Đa', 'Cảnh Phước'],
+          distanceKm: 9,
+          population: '11,594 dân',
+          notes: 'Thuần nông (trồng trọt, chăn nuôi), người già và trẻ em ở nhà nhiều, thanh niên đi làm xa. Có 2 chợ lớn. Đối thủ: Lam Sơn.',
+          plan7266: 'Chạy Roadshow xe loa kết hợp phát tờ rơi tại 2 chợ lớn và các trục đường thôn vào mùa thu hoạch lúa. Tập trung dòng nồi cơm, quạt điện, tivi dễ dùng, tủ lạnh tiết kiệm điện.',
+          bannerRoute: 'Cổng 2 chợ lớn Hòa Tân Đông, ngã 3 Phú Lương – Phú Đa – Cảnh Phước.',
+          teamInCharge: 'Toàn, Quyền, Cường'
+        },
+        {
+          ward: 'Rapexco Hòa Hiệp và Công ty may Anhuco',
+          mergedLabel: 'Cụm Công Nghiệp Rapexco & May Anhuco • Khu vực Hòa Hiệp',
+          subAreas: ['Công ty Rapexco Hòa Hiệp', 'Công ty may Anhuco'],
+          distanceKm: 9,
+          population: '1,700 công nhân',
+          notes: 'Công nhân các công ty: thu nhập nhận lương tháng cố định ngày 15; nhu cầu mua trả chậm cao. Làm giờ hành chính nhiều, ít tăng ca. Có chợ xóm.',
+          plan7266: 'Phát tờ rơi & tư vấn trả chậm 0% ngay cổng công ty Rapexco và Anhuco vào khung giờ tan ca từ ngày 12–16 hàng tháng (đón sóng lương ngày 15).',
+          bannerRoute: 'Đối diện cổng Công ty Rapexco Hòa Hiệp, cổng Công ty may Anhuco và khu vực chợ xóm lân cận.',
+          teamInCharge: 'Tân, Nhi, Minh Tâm'
+        },
+        {
+          ward: 'Hòa Tâm',
+          mergedLabel: 'Xã Hòa Xuân (Cụm Hòa Tâm) • Cảng Vũng Rô, Bãi Môn - Mũi Điện, KCN Hòa Tâm',
+          subAreas: ['Phước Tân', 'Phước Long', 'Phước Lộc'],
+          distanceKm: 11,
+          population: '2,071 dân',
+          notes: 'Gần biển, dịch vụ du lịch (Vũng Rô, Bãi Môn - Mũi Điện), đánh bắt và làm nông xen kẽ, 1 phần công nhân KCN. Vị trí xa giáp núi và biển thường đi QL1A hoặc chạy thẳng ra Tuy Hòa. Không có chợ lớn. Đối thủ: Lộc Loan.',
+          plan7266: 'Kết hợp du lịch Vũng Rô – Bãi Môn, gửi thư ngỏ & ưu đãi giao lắp tận nơi miễn phí cho các quán ăn, bè nổi, homestay và hộ dân. Nhấn mạnh bảo hành chính hãng tận nhà để kéo khách khỏi đi Tuy Hòa.',
+          bannerRoute: 'Trục đường Phước Tân – Phước Long – Phước Lộc hướng ra cảng Vũng Rô.',
+          teamInCharge: 'Nhật, Duy Nhất, Tiểu Hí'
+        }
       ],
       config: {
         staffList: ['Quyền Nguyễn', 'Lượng Võ', 'Ngọc Tân', 'Lưu Nhật', 'Tiểu Hí', 'Tuyết Nhi', 'Quốc Cường', 'Xuân Toàn', 'Phúc Huy', 'Duy Nhất', 'Bình Thiên', 'Minh Tâm'],
         categoryList: ['Tivi', 'Tủ lạnh', 'Máy giặt / Máy sấy', 'Máy lạnh', 'Gia dụng / Bếp điện', 'Lọc nước', 'Điện thoại / Tablet', 'Laptop / PC', 'Phụ kiện / Đồng hồ', 'Khác'],
-        channelList: ['Khách Hàng Cũ', 'Tờ Rơi', 'Mạng Xã Hội', 'Hoạt Náo Rao Mời/ Phướn/ Poster', 'Người Thân Giới Thiệu', 'Khách Hàng Đi Ngang Tình Cờ Ghé'],
-        hasApiKey: false
+        channelList: ['Khách Hàng Cũ', 'Tờ Rơi', 'Mạng Xã Hội', 'Hoạt Náo Rao Mời/ Phướn/ Poster', 'Người Thân Giới Thiệu', 'Khách Hàng Đi Ngang Tình Cờ Ghé']
       }
+    };
+
+    const SEASONAL_OPPORTUNITIES = [
+      {
+        group: 'Định kỳ',
+        badge: 'Định kỳ • Mùng 5–10 & Ngày 15 hàng tháng',
+        deadline: 'Trước ngày 4 & ngày 14 hàng tháng',
+        title: 'Tuần Lương KCN Hòa Hiệp (6.500 CN), Rapexco/Anhuco (1.700 CN) & Công chức',
+        categories: 'Toàn bộ ngành hàng, Điện thoại, Máy giặt, Tủ lạnh, Gia dụng đồng giá',
+        promo: 'Trả trước 0đ, 0% lãi suất đến 12 tháng • Thanh toán App tặng PMH 200k • Model giới hạn GVGS',
+        steps: [
+          'Phát tờ rơi cổng KCN Hòa Hiệp 16h30–17h30 từ ngày 2–9; cổng Rapexco & Anhuco ngày 12–16.',
+          'Tận dụng khách vào đóng tiền điện/nước tại quầy thu hộ để tư vấn gia dụng giá rẻ.',
+          'Nhắn tin KH lostsale & KH cũ trước ngày nhận lương 2 ngày.'
+        ]
+      },
+      {
+        group: 'Định kỳ',
+        badge: 'Định kỳ • Ngày 10–15 Âm lịch & Cuối tháng Âm lịch',
+        deadline: 'Ngày 9 ÂL & 27 ÂL hàng tháng',
+        title: 'Tàu Cá Cảng Phú Lạc, Đa Ngư, Phú Thọ Cập Bến & Mùa Biển Giã Cào',
+        categories: 'Tủ đông trữ hải sản, Tủ lạnh dung tích lớn, Tivi màn hình lớn, Loa kéo',
+        promo: 'Tủ đông tiết kiệm điện giá sốc • Thu cũ đổi mới trợ giá cao • Giao lắp siêu tốc 30 phút',
+        steps: [
+          'Dán poster Cảng cá Phú Lạc, bến Đa Ngư: "Tủ đông trữ cá siêu tiết kiệm điện - Bảo quản vạn mẻ lưới".',
+          'Chạy Roadshow hẻm Phú Lạc, Đa Ngư, Thọ Lâm, Phú Thọ sáng sớm khi tàu vào bờ.',
+          'Chào hàng các đầu nậu thu mua cá & bè nổi Vũng Rô.'
+        ]
+      },
+      {
+        group: 'Tháng 1-2',
+        badge: 'Tháng 1-2 • Tháng Chạp – Tết Nguyên Đán',
+        deadline: 'Trước 15 tháng Chạp',
+        title: 'Siêu Mùa Sắm Tết Nguyên Đán & Thưởng Tết Công Nhân KCN',
+        categories: 'Tivi to, Loa kéo hát Tết, Tủ lạnh lớn, Máy giặt, Bếp điện/Nồi chiên quà biếu',
+        promo: 'Xả kho đón Tết • Trả chậm 0% • Tặng phiếu mua hàng & quà Tết',
+        steps: [
+          'Trang trí siêu thị rực rỡ sắc Tết, dựng rạp trưng bày ụ hàng Tết bắt mắt trước sân.',
+          'Phát tờ rơi & PMH toàn bộ 14 khu phố Hòa Hiệp, Hòa Vinh, Hòa Tân Đông.',
+          'Livestream báo giá sốc mỗi tối & phủ tin bài 300% hội nhóm địa phương.'
+        ]
+      },
+      {
+        group: 'Tháng 3-4',
+        badge: 'Tháng 3-4 • 20/04 – 03/05 (Giỗ Tổ Hùng Vương & Đại Lễ 30/4 - 1/5)',
+        deadline: 'Hoàn tất setup trước 22/04',
+        title: 'Đại Lễ 30/4 - 1/5, Nắng Nóng Đầu Mùa & Thu Hoạch Lúa Đông Xuân',
+        categories: 'Máy lạnh, Quạt điều hòa, Quạt làm mát, Tủ lạnh, Combo Homestay/Quán ăn',
+        promo: 'Bao lắp đặt & vật tư máy lạnh • Giá rẻ nhất mùa nóng • Trả trước 0đ',
+        steps: [
+          'Dựng rạp + cổng hơi/rối hơi hãng từ 24/4; hoạt náo phát bong bóng T6–CN.',
+          'Roadshow lớn trục chính 2 đợt (22–24/4 & 27–29/4) + Roadshow hẻm vùng thu hoạch lúa Đông Xuân (Hòa Hiệp Bắc, Hòa Tân Đông, Hòa Xuân Đông).',
+          'Gửi thư ngỏ combo quạt gió, bình đun, máy tính bảng cho Homestay & quán ăn biển.'
+        ]
+      },
+      {
+        group: 'Tháng 5-6',
+        badge: 'Tháng 5-6 • Tháng 5 – Tháng 6 (Cao điểm Nắng nóng & Thi THPT)',
+        deadline: 'Trước 05/06',
+        title: 'Đỉnh Điểm Nắng Nóng & Tiếp Sức Mùa Thi THPT Nguyễn Văn Linh',
+        categories: 'Máy lạnh Inverter, Quạt điều hòa, Tủ đông, Đồng hồ định vị trẻ em, Laptop',
+        promo: 'Lắp đặt máy lạnh trong 2h • Giảm thêm HSSV • Tặng PMH phụ kiện',
+        steps: [
+          'Treo phướn dày đặc quanh trường THPT Nguyễn Văn Linh (Phú Thọ) và các trục đường nóng bức.',
+          'Cam kết giao lắp máy lạnh siêu tốc trong 2 giờ, giải nhiệt ngay trong ngày.',
+          'Chạy chiến dịch "Thu quạt cũ – Đổi quạt điều hòa / máy lạnh mới" tại khu dân cư đông đúc.'
+        ]
+      },
+      {
+        group: 'Tháng 7-8',
+        badge: 'Tháng 7-8 • 01/07 – 31/08 (Mùa Hè, Tân Sinh Viên Nhập Học & Lúa Hè Thu)',
+        deadline: 'Trước 01/08',
+        title: 'Rực Lửa Mùa Hè, Tân Sinh Viên Nhập Học (13/8) & Thu Hoạch Lúa Hè Thu',
+        categories: 'Tivi màn hình lớn (từ 11.990k), Loa kéo, Laptop HSSV, Điện thoại cao cấp',
+        promo: 'Giảm HSSV đến 1tr • Thu cũ đổi mới trợ giá cao • Tặng PMH đến 700k',
+        steps: [
+          'Gọi điện & nhắn Zalo chúc mừng phụ huynh có con đậu Đại học/Cao đẳng tại Hòa Hiệp, Hòa Vinh để tư vấn Laptop + Điện thoại.',
+          'Chạy Roadshow hẻm đón tiền bán lúa vụ Hè Thu tại Hòa Hiệp Bắc & Hòa Tân Đông.',
+          'Tổ chức trải nghiệm Tivi màn hình lớn & Loa kéo cuối tuần ngay trước sân siêu thị.'
+        ]
+      },
+      {
+        group: 'Tháng 9-10',
+        badge: 'Tháng 9-10 • Quốc Khánh 2/9, Khai Giảng & Đầu Mùa Mưa Bão Miền Trung',
+        deadline: 'Trước 25/08 & 25/09',
+        title: 'Bão Sale Quốc Khánh 2/9, Tựu Trường & Giải Pháp Quần Áo Mùa Mưa',
+        categories: 'Máy sấy quần áo, Máy giặt lồng ngang, Bếp từ/Nồi cơm, Pin sạc dự phòng, Đèn tích điện',
+        promo: 'Giá không lợi nhuận 2/9 • Trả chậm 0% • Combo Máy giặt + Máy sấy giảm sâu',
+        steps: [
+          'Bùng nổ 5 ngày vàng 2/9 (29/8–2/9): treo phướn rợp trời từ Chợ Phú Hiệp đến Hòa Vinh, Hòa Hiệp Nam.',
+          'Chuyển trục truyền thông sang "Quần áo khô ráo không lo mưa dầm" (Máy sấy, Máy giặt có sấy) từ cuối tháng 9.',
+          'Đẩy mạnh pin sạc dự phòng, đèn tích điện, bếp từ trước các đợt áp thấp nhiệt đới.'
+        ]
+      },
+      {
+        group: 'Tháng 11-12',
+        badge: 'Tháng 11-12 • Black Friday, Giáng Sinh & Hoàn Thiện Nhà Mới Cuối Năm',
+        deadline: 'Trước 15/11',
+        title: 'Mùa Hoàn Thiện Nhà Mới Cuối Năm, Black Friday & Sắm Sửa Đón Giáng Sinh',
+        categories: 'Combo thiết bị bếp (Bếp từ, Hút mùi, Lọc nước), Tivi lớn, Tủ lạnh Side-by-Side',
+        promo: 'Mua nhiều giảm thêm • Lắp đặt lọc nước & bếp âm trọn gói • Trả chậm 0%',
+        steps: [
+          'Rà soát các công trình nhà mới đang hoàn thiện tại Hòa Hiệp Trung, Hòa Hiệp Bắc, Hòa Vinh để chào gói Combo điện máy toàn nhà.',
+          'Bùng nổ tuần lễ Black Friday (cuối T11) & Ngày đôi 11.11, 12.12 với bảng giá treo trước siêu thị.',
+          'Chăm sóc lại toàn bộ danh sách khách mua từ đầu năm để mời nâng cấp gia dụng & tích điểm cuối năm.'
+        ]
+      }
+    ];
+
+    const CATEGORY_ICONS = {
+      'Tivi': 'fa-tv',
+      'Tủ lạnh': 'fa-snowflake',
+      'Máy giặt / Máy sấy': 'fa-shirt',
+      'Máy lạnh': 'fa-wind',
+      'Gia dụng / Bếp điện': 'fa-fire-burner',
+      'Lọc nước': 'fa-droplet',
+      'Điện thoại / Tablet': 'fa-mobile-screen-button',
+      'Laptop / PC': 'fa-laptop',
+      'Phụ kiện / Đồng hồ': 'fa-headphones',
+      'Khác': 'fa-box-open'
     };
 
     let STATE = JSON.parse(JSON.stringify(FALLBACK_DATA));
@@ -645,12 +1013,14 @@
     let selectedSub2 = '';
     let selectedCategories = new Set();
     let selectedChannels = new Set();
+    let currentSeasonFilter = 'ALL';
     let currentActionFilter = 'ALL';
     let isAdminUnlocked = false;
     let adminPinSession = '';
+    let isStaffGridCollapsed = false;
 
     // =========================================================================
-    // KẾT NỐI GOOGLE APPS SCRIPT (HỖ TRỢ CẢ GAS NATIVE & FETCH CORS-SAFE)
+    // KẾT NỐI GOOGLE APPS SCRIPT
     // =========================================================================
     function getGasUrl() {
       return localStorage.getItem('DMX7266_GAS_URL') || '';
@@ -668,7 +1038,7 @@
           google.script.run
             .withSuccessHandler(res => {
               if (res && res.success) resolve(res);
-              else reject(new Error((res && res.error) || 'Lỗi xử lý trên Apps Script'));
+              else reject(new Error((res && res.error) || 'Lỗi xử lý trên Google Sheets'));
             })
             .withFailureHandler(err => reject(err))
             .doPost({ postData: { contents: JSON.stringify(body) } });
@@ -676,9 +1046,7 @@
       }
 
       const url = getGasUrl();
-      if (!url) {
-        throw new Error('NO_GAS_URL');
-      }
+      if (!url) throw new Error('NO_GAS_URL');
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 45000);
@@ -701,7 +1069,7 @@
       const dot = document.getElementById('connDot');
       const lbl = document.getElementById('connText');
       lbl.textContent = text;
-      dot.className = 'w-2 h-2 rounded-full ' + (
+      dot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
         status === 'online' ? 'bg-emerald-400' :
         status === 'offline' ? 'bg-rose-400' : 'bg-amber-400 animate-pulse'
       );
@@ -722,20 +1090,18 @@
         }
       } catch (err) {
         const cached = localStorage.getItem('DMX7266_CACHE_DATA');
-        if (cached) {
-          STATE = JSON.parse(cached);
-        }
+        if (cached) STATE = JSON.parse(cached);
         if (err.message === 'NO_GAS_URL') {
-          setConnectionStatus('offline', 'Chưa gắn link Apps Script (Vào Tab 4 dán link)');
+          setConnectionStatus('offline', 'Chế độ Offline (Admin vào Tab 6 gắn link)');
         } else {
-          setConnectionStatus('offline', 'Chế độ ngoại tuyến (Kiểm tra mạng/URL)');
+          setConnectionStatus('offline', 'Ngoại tuyến • Kiểm tra kết nối mạng');
         }
         renderAll();
       }
     }
 
     // =========================================================================
-    // KHỞI TẠO & ĐIỀU HƯỚNG TAB
+    // KHỞI TẠO & ĐIỀU HƯỚNG 6 TAB (TAB 1-3 CÔNG KHAI, TAB 4-6 ẨN CHỜ ADMIN)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       const today = new Date().toISOString().split('T')[0];
@@ -750,15 +1116,21 @@
     });
 
     function switchTab(tabNum) {
-      for (let i = 1; i <= 4; i++) {
-        document.getElementById('tabContent' + i).classList.toggle('hidden', i !== tabNum);
+      if (tabNum >= 4 && !isAdminUnlocked) {
+        return toggleAdminAuth();
+      }
+      for (let i = 1; i <= 6; i++) {
+        const sec = document.getElementById('tabContent' + i);
         const btn = document.getElementById('tabBtn' + i);
+        if (!sec || !btn) continue;
+
+        sec.classList.toggle('hidden', i !== tabNum);
         if (i === tabNum) {
           btn.classList.add('tab-btn-active');
-          btn.classList.remove('text-slate-200', 'hover:bg-slate-700');
+          btn.classList.remove('text-slate-200', 'text-amber-200', 'hover:bg-slate-800');
         } else {
           btn.classList.remove('tab-btn-active');
-          btn.classList.add('text-slate-200', 'hover:bg-slate-700');
+          btn.classList.add(i >= 4 ? 'text-amber-200' : 'text-slate-200', 'hover:bg-slate-800');
         }
       }
     }
@@ -770,8 +1142,9 @@
       renderChannelButtons();
       renderAuditBoard();
       renderForecastTables();
+      renderWardCardsTab();
+      renderSeasonalOpportunities();
       renderActionsList();
-      renderAreaResourceTable();
       renderCustomerHistoryTable();
       if (isAdminUnlocked) renderAdminEditors();
     }
@@ -782,6 +1155,12 @@
     function splitItems(str) {
       if (!str) return [];
       return String(str).split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function toggleAuditStaffGrid() {
+      isStaffGridCollapsed = !isStaffGridCollapsed;
+      document.getElementById('staffAuditGrid').classList.toggle('hidden', isStaffGridCollapsed);
+      document.getElementById('btnToggleStaffGrid').textContent = isStaffGridCollapsed ? 'Mở rộng' : 'Thu gọn';
     }
 
     function renderAuditBoard() {
@@ -822,14 +1201,13 @@
       const missingStaffNum = Math.max(0, staffList.length - activeStaffNum);
 
       document.getElementById('statTodayCust').textContent = dayRecords.length;
-      document.getElementById('statTodayCatCount').textContent = `${dayCatTotal} lượt nhóm hàng`;
+      document.getElementById('statTodayCatCount').textContent = `${dayCatTotal} nhóm`;
       document.getElementById('statActiveStaff').textContent = `${activeStaffNum}/${staffList.length}`;
-      document.getElementById('statMissingStaff').textContent = missingStaffNum === 0 ? 'Đủ 100% quân số!' : `${missingStaffNum} bạn chưa nhập`;
+      document.getElementById('statMissingStaff').textContent = missingStaffNum === 0 ? 'Đủ 100%' : `${missingStaffNum} chưa lên`;
       document.getElementById('statMonthCust').textContent = allCurrent.length;
-      document.getElementById('statMonthCatCount').textContent = `${monthCatTotal} lượt nhóm hàng`;
+      document.getElementById('statMonthCatCount').textContent = `${monthCatTotal} nhóm`;
       document.getElementById('statMultiInfo').textContent = `${multiCatCount} / ${multiPlaceCount}`;
 
-      // Sắp xếp Chiến Binh theo số lượng nhập ngày đang chọn giảm dần
       const sortedStaff = Object.keys(staffCounts).sort((a, b) => {
         if (staffCounts[b].day !== staffCounts[a].day) return staffCounts[b].day - staffCounts[a].day;
         return staffCounts[b].month - staffCounts[a].month;
@@ -840,16 +1218,14 @@
         const c = staffCounts[name];
         const isZero = c.day === 0;
         return `
-          <div class="rounded-xl p-2.5 border ${isZero ? 'bg-orange-50/80 border-orange-300' : 'bg-emerald-50/70 border-emerald-300'} flex items-center justify-between">
-            <div class="min-w-0 pr-1">
+          <div class="rounded-xl px-2.5 py-2 border ${isZero ? 'bg-orange-50/80 border-orange-200' : 'bg-emerald-50/70 border-emerald-200'} flex items-center justify-between gap-1">
+            <div class="min-w-0">
               <div class="text-xs font-extrabold text-slate-900 truncate">${idx + 1}. ${name}</div>
-              <div class="text-[11px] text-slate-500">Tháng: <b>${c.month}</b></div>
+              <div class="text-[10px] text-slate-500">Tháng: <b>${c.month}</b></div>
             </div>
-            <div class="text-right shrink-0">
-              <span class="inline-block px-2 py-0.5 rounded-lg text-sm font-black ${isZero ? 'bg-orange-200 text-orange-900' : 'bg-emerald-600 text-white'}">
-                ${c.day}
-              </span>
-            </div>
+            <span class="px-2 py-0.5 rounded-lg text-xs font-black shrink-0 ${isZero ? 'bg-orange-200 text-orange-900' : 'bg-emerald-600 text-white'}">
+              ${c.day}
+            </span>
           </div>
         `;
       }).join('');
@@ -886,20 +1262,19 @@
         lines.push(`⏰ Nhắc nhẹ các Chiến Binh chưa lên số hôm nay: ${missing.join(', ')}`);
       }
 
-      const text = lines.join('\n');
-      navigator.clipboard.writeText(text).then(() => {
-        Swal.fire({ icon: 'success', title: 'Đã copy báo cáo soát số!', text: 'Dán trực tiếp vào nhóm Zalo cửa hàng mà không bị lỗi định dạng.', timer: 2000, showConfirmButton: false });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        Swal.fire({ icon: 'success', title: 'Đã copy báo cáo soát số!', text: 'Dán trực tiếp vào nhóm Zalo cửa hàng.', timer: 1800, showConfirmButton: false });
       });
     }
 
     // =========================================================================
-    // TAB 1 - PHẦN B: FORM NHẬP DATA KHÁCH HÀNG (ĐA NHÓM HÀNG & 2 NƠI)
+    // TAB 1 - PHẦN B: FORM NHẬP NHANH DATA KHÁCH HÀNG (TỐI ƯU MOBILE)
     // =========================================================================
     function renderStaffDropdown() {
       const sel = document.getElementById('inpStaff');
       const savedStaff = localStorage.getItem('DMX7266_LAST_STAFF') || '';
       const currentVal = sel.value || savedStaff;
-      sel.innerHTML = '<option value="">-- Chọn Chiến Binh --</option>' +
+      sel.innerHTML = '<option value="">-- Chọn tên Chiến Binh --</option>' +
         (STATE.config.staffList || []).map(s => `<option value="${s}" ${s === currentVal ? 'selected' : ''}>${s}</option>`).join('');
     }
 
@@ -907,24 +1282,44 @@
       if (val) localStorage.setItem('DMX7266_LAST_STAFF', val);
     }
 
+    function setQuickDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      document.getElementById('inpDate').value = d.toISOString().split('T')[0];
+    }
+
+    function prependTitle(prefix) {
+      const inp = document.getElementById('inpCustomer');
+      const cur = inp.value.replace(/^(Anh|Chị|Cô|Chú)\s+/i, '');
+      inp.value = prefix + cur;
+      inp.focus();
+    }
+
     function renderLocationSelectors() {
       const areas = STATE.areas || [];
       const w1Box = document.getElementById('ward1Buttons');
       const w2Box = document.getElementById('ward2Buttons');
 
-      w1Box.innerHTML = areas.map(a => `
-        <button type="button" onclick="selectWard(1, '${escapeHtml(a.ward)}')"
-          class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${selectedWard1 === a.ward ? 'chip-active' : 'bg-white border-slate-300 text-slate-800 hover:bg-blue-50'}">
-          ${a.ward} <span class="opacity-75 text-[11px]">(${a.distanceKm}km)</span>
-        </button>
-      `).join('');
+      w1Box.innerHTML = areas.map(a => {
+        const active = selectedWard1 === a.ward;
+        return `
+          <button type="button" onclick="selectWard(1, '${escapeHtml(a.ward)}')"
+            class="px-2.5 py-2.5 rounded-xl border text-left transition flex flex-col justify-between ${active ? 'chip-ward-active' : 'bg-white border-slate-300 text-slate-800 hover:bg-blue-50'}">
+            <span class="text-xs font-extrabold leading-snug line-clamp-2">${a.ward}</span>
+            <span class="text-[10px] mt-1 font-bold ${active ? 'text-blue-200' : 'text-slate-500'}">Cách ${a.distanceKm} km</span>
+          </button>
+        `;
+      }).join('');
 
-      w2Box.innerHTML = areas.map(a => `
-        <button type="button" onclick="selectWard(2, '${escapeHtml(a.ward)}')"
-          class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${selectedWard2 === a.ward ? 'chip-active' : 'bg-white border-indigo-200 text-slate-800 hover:bg-indigo-100'}">
-          ${a.ward}
-        </button>
-      `).join('');
+      w2Box.innerHTML = areas.map(a => {
+        const active = selectedWard2 === a.ward;
+        return `
+          <button type="button" onclick="selectWard(2, '${escapeHtml(a.ward)}')"
+            class="px-2.5 py-2 rounded-xl border text-left text-xs font-extrabold transition ${active ? 'chip-ward-active' : 'bg-white border-indigo-200 text-slate-800 hover:bg-indigo-100'}">
+            ${a.ward}
+          </button>
+        `;
+      }).join('');
 
       renderSubAreaButtons(1);
       renderSubAreaButtons(2);
@@ -935,7 +1330,7 @@
         selectedWard1 = wardName;
         selectedSub1 = '';
         const area = (STATE.areas || []).find(a => a.ward === wardName);
-        document.getElementById('area1Hint').textContent = area ? `Cách shop ${area.distanceKm}km • Dân số: ${area.population}` : '';
+        document.getElementById('area1Hint').textContent = area ? `${area.distanceKm}km • ${area.population}` : '';
       } else {
         selectedWard2 = wardName;
         selectedSub2 = '';
@@ -960,7 +1355,7 @@
 
       box.innerHTML = subs.map(s => `
         <button type="button" onclick="selectSubArea(${slot}, '${escapeHtml(s)}')"
-          class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${currentSub === s ? 'chip-sub-active' : 'bg-white border-slate-300 text-slate-700 hover:bg-teal-50'}">
+          class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${currentSub === s ? 'chip-sub-active' : 'bg-white border-slate-300 text-slate-700 hover:bg-teal-50'}">
           ${s}
         </button>
       `).join('');
@@ -992,11 +1387,12 @@
       const box = document.getElementById('categoryButtons');
       box.innerHTML = cats.map(c => {
         const active = selectedCategories.has(c);
+        const icon = CATEGORY_ICONS[c] || 'fa-tag';
         return `
           <button type="button" onclick="toggleCategory('${escapeHtml(c)}')"
-            class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5 ${active ? 'chip-cat-active' : 'bg-white border-amber-300 text-slate-800 hover:bg-amber-100'}">
-            <i class="fa-solid ${active ? 'fa-square-check' : 'fa-square'}"></i>
-            <span>${c}</span>
+            class="px-3 py-2.5 rounded-xl border text-left text-xs font-extrabold transition flex items-center gap-2 ${active ? 'chip-cat-active' : 'bg-white border-amber-300/80 text-slate-800 hover:bg-amber-100/70'}">
+            <i class="fa-solid ${active ? 'fa-circle-check' : icon} text-sm shrink-0"></i>
+            <span class="leading-tight">${c}</span>
           </button>
         `;
       }).join('');
@@ -1011,8 +1407,7 @@
 
     function updateCategoryPreview() {
       const arr = Array.from(selectedCategories);
-      document.getElementById('selectedCatPreview').textContent =
-        arr.length > 0 ? `Đã chọn (${arr.length}): ${arr.join(', ')}` : 'Chưa chọn nhóm nào';
+      document.getElementById('selectedCatPreview').textContent = `${arr.length} nhóm`;
     }
 
     function renderChannelButtons() {
@@ -1022,9 +1417,9 @@
         const active = selectedChannels.has(ch);
         return `
           <button type="button" onclick="toggleChannel('${escapeHtml(ch)}')"
-            class="px-3 py-2.5 rounded-xl border text-left text-xs sm:text-sm font-bold transition flex items-center gap-2 ${active ? 'chip-chan-active' : 'bg-white border-slate-300 text-slate-800 hover:bg-indigo-50'}">
-            <i class="fa-solid ${active ? 'fa-square-check' : 'fa-square'} text-base"></i>
-            <span>${ch}</span>
+            class="px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition flex items-center gap-2 ${active ? 'chip-chan-active' : 'bg-white border-slate-300 text-slate-800 hover:bg-indigo-50'}">
+            <i class="fa-solid ${active ? 'fa-square-check' : 'fa-square'} text-sm shrink-0"></i>
+            <span class="leading-snug">${ch}</span>
           </button>
         `;
       }).join('');
@@ -1047,13 +1442,9 @@
     }
 
     function updateChannelPreview() {
-      const arr = Array.from(selectedChannels);
-      if (document.getElementById('chkOtherChannel').checked) {
-        const other = document.getElementById('inpOtherChannel').value.trim();
-        arr.push(other ? `Khác: ${other}` : 'Mục khác');
-      }
-      document.getElementById('selectedChanPreview').textContent =
-        arr.length > 0 ? `Đã chọn (${arr.length})` : 'Chưa chọn kênh';
+      let count = selectedChannels.size;
+      if (document.getElementById('chkOtherChannel').checked) count++;
+      document.getElementById('selectedChanPreview').textContent = `${count} kênh`;
     }
 
     async function submitCustomerForm(e) {
@@ -1075,8 +1466,8 @@
         chans.push(otherCh ? otherCh : 'Mục khác');
       }
 
-      if (!staff) return Swal.fire('Thiếu thông tin', 'Vui lòng chọn tên Chiến Binh nhập liệu!', 'warning');
-      if (!selectedWard1) return Swal.fire('Thiếu địa chỉ', 'Vui lòng chọn Phường/Cụm ở Nơi 1!', 'warning');
+      if (!staff) return Swal.fire('Thiếu tên Chiến Binh', 'Vui lòng chọn tên Chiến Binh nhập liệu!', 'warning');
+      if (!selectedWard1) return Swal.fire('Thiếu khu vực', 'Vui lòng chọn Phường/Cụm ở Bước 2!', 'warning');
       if (cats.length === 0) return Swal.fire('Thiếu nhóm hàng', 'Vui lòng chọn ít nhất 1 Nhóm hàng khách đã mua!', 'warning');
       if (chans.length === 0) return Swal.fire('Thiếu kênh tiếp cận', 'Vui lòng chọn ít nhất 1 Kênh khách biết đến siêu thị!', 'warning');
 
@@ -1095,7 +1486,7 @@
 
       const btn = document.getElementById('btnSubmitCustomer');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang lưu...</span>';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang lưu phiếu...</span>';
 
       try {
         const res = await callBackend('addCustomer', { record });
@@ -1107,11 +1498,10 @@
         renderAll();
         Swal.fire({
           toast: true, position: 'top-end', icon: 'success',
-          title: `Đã lưu khách ${customer} (${cats.length} nhóm hàng)!`,
-          showConfirmButton: false, timer: 2200
+          title: `Đã lưu khách ${customer} (${cats.length} nhóm)!`,
+          showConfirmButton: false, timer: 2000
         });
       } catch (err) {
-        // Lưu tạm vào bộ nhớ cục bộ nếu mất mạng / chưa gắn GAS URL
         record.id = 'LOCAL-' + Date.now();
         record.categories = cats.join(', ');
         record.channels = chans.join(', ');
@@ -1119,10 +1509,14 @@
         localStorage.setItem('DMX7266_CACHE_DATA', JSON.stringify(STATE));
         resetCustomerForm(true);
         renderAll();
-        Swal.fire('Đã lưu tạm trên máy', 'Chưa kết nối được Google Sheets (' + err.message + '). Dữ liệu đã hiển thị ngay trên bảng!', 'info');
+        Swal.fire({
+          toast: true, position: 'top-end', icon: 'info',
+          title: `Đã lưu tạm trên máy (${customer})`,
+          showConfirmButton: false, timer: 2200
+        });
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>LƯU DATA KHÁCH HÀNG</span>';
+        btn.innerHTML = '<i class="fa-solid fa-circle-check text-lg text-yellow-300"></i> <span>LƯU DATA KHÁCH HÀNG</span>';
       }
     }
 
@@ -1146,14 +1540,14 @@
       document.getElementById('place2Container').classList.add('hidden');
       document.getElementById('chkOtherChannel').checked = false;
       document.getElementById('inpOtherChannel').disabled = true;
-      document.getElementById('area1Hint').textContent = 'Chọn Phường/Cụm bên dưới';
+      document.getElementById('area1Hint').textContent = '';
       renderLocationSelectors();
       renderCategoryButtons();
       renderChannelButtons();
     }
 
     // =========================================================================
-    // TAB 1 - PHẦN C: DỰ PHÓNG TĂNG GIẢM THEO KHU VỰC & NHÓM HÀNG (T-2, T-1, T.NÀY)
+    // TAB 1 - PHẦN C: DỰ PHÓNG TĂNG GIẢM THEO KHU VỰC & NHÓM HÀNG (MOBILE + PC)
     // =========================================================================
     function normalizeAreaMatch(wardRaw, subRaw) {
       const w = String(wardRaw || '').toLowerCase();
@@ -1221,11 +1615,11 @@
 
     function formatDeltaBadge(currentVal, baseVal) {
       if (baseVal === 0 && currentVal === 0) return '<span class="text-slate-400 font-semibold">0 (0%)</span>';
-      if (baseVal === 0) return `<span class="text-emerald-700 font-extrabold">▲ +${currentVal} (Mới)</span>`;
+      if (baseVal === 0) return `<span class="text-emerald-700 font-extrabold">▲ +${currentVal}</span>`;
       const diff = currentVal - baseVal;
       const pct = Math.round((diff / baseVal) * 100);
       if (diff > 0) {
-        return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">▲ +${diff} (+${pct}%)</span>`;
+        return `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">▲ +${diff} (${pct}%)</span>`;
       } else if (diff < 0) {
         return `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-extrabold">▼ ${diff} (${pct}%)</span>`;
       }
@@ -1241,17 +1635,19 @@
       });
     }
 
+    let LAST_COMPUTED_FORECAST = { areas: [], cats: [] };
+
     function renderForecastTables() {
       const { dayOfMonth, daysInMonth, mode, factor } = getProjectionParams();
       document.getElementById('forecastFormulaNote').textContent = mode === 'runrate'
         ? `Tiến độ ngày ${dayOfMonth}/${daysInMonth} • Hệ số dự phóng hết tháng: x${factor.toFixed(2)}`
-        : `Đang so sánh lũy kế từ ngày 01 đến ngày ${dayOfMonth} của cả 3 tháng`;
+        : `So sánh lũy kế từ ngày 01 đến ngày ${dayOfMonth} của cả 3 tháng`;
 
       const curData = STATE.currentData || [];
       const p1Data = filterByDayOfMonth(STATE.prev1Data || [], dayOfMonth, mode);
       const p2Data = filterByDayOfMonth(STATE.prev2Data || [], dayOfMonth, mode);
 
-      // 1. TỔNG HỢP THEO KHU VỰC (Tính cả Nơi 1 & Nơi 2)
+      // 1. KHU VỰC
       const areaStats = {};
       (STATE.areas || []).forEach(a => {
         areaStats[a.ward] = { info: a, p2: 0, p1: 0, cur: 0, curP1: 0, curP2: 0, subBreakdown: {} };
@@ -1287,15 +1683,66 @@
       countAreaRecords(p1Data, 'p1');
       countAreaRecords(curData, 'cur');
 
-      let totAreaP2 = 0, totAreaP1 = 0, totAreaCur = 0, totAreaProj = 0;
-      const areaBody = document.getElementById('areaForecastBody');
-      areaBody.innerHTML = Object.values(areaStats).map((st, idx) => {
-        const proj = Math.round(st.cur * factor);
-        totAreaP2 += st.p2;
-        totAreaP1 += st.p1;
-        totAreaCur += st.cur;
-        totAreaProj += proj;
+      const areaListComputed = Object.values(areaStats).map(st => ({
+        ...st,
+        proj: Math.round(st.cur * factor)
+      }));
+      LAST_COMPUTED_FORECAST.areas = areaListComputed;
 
+      let totAreaP2 = 0, totAreaP1 = 0, totAreaCur = 0, totAreaProj = 0;
+      areaListComputed.forEach(st => {
+        totAreaP2 += st.p2; totAreaP1 += st.p1; totAreaCur += st.cur; totAreaProj += st.proj;
+      });
+
+      // Mobile Cards cho Khu Vực (Chống rớt chữ dọc 100%)
+      document.getElementById('areaForecastMobileCards').innerHTML = areaListComputed.map((st, idx) => {
+        const subEntries = Object.entries(st.subBreakdown).sort((a, b) => b[1] - a[1]);
+        const subHtml = subEntries.length > 0
+          ? subEntries.map(([k, v]) => `<span class="inline-block bg-white border border-slate-300 rounded px-2 py-0.5 mr-1 mb-1 text-[11px]"><b>${k}</b>: ${v}</span>`).join('')
+          : '<span class="text-slate-400 italic text-[11px]">Chưa có khách tháng này</span>';
+
+        return `
+          <div onclick="document.getElementById('mobAreaDetail${idx}').classList.toggle('hidden')" class="border border-slate-200 rounded-xl p-3 bg-slate-50/70 active:bg-blue-50/50 cursor-pointer space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-extrabold text-xs text-slate-900 leading-snug">
+                <i class="fa-solid fa-caret-right text-blue-600 mr-1"></i>${st.info.ward}
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 shrink-0">${st.info.distanceKm} km</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1 text-center bg-white rounded-lg p-1.5 border border-slate-200/80 text-xs">
+              <div><div class="text-[10px] text-slate-400 font-bold">T-2</div><div class="font-bold text-slate-700">${st.p2}</div></div>
+              <div><div class="text-[10px] text-slate-400 font-bold">T-1</div><div class="font-bold text-slate-700">${st.p1}</div></div>
+              <div class="bg-blue-50 rounded"><div class="text-[10px] text-blue-700 font-bold">T.Này</div><div class="font-black text-blue-900">${st.cur}</div></div>
+              <div class="bg-yellow-50 rounded"><div class="text-[10px] text-amber-800 font-bold">Dự phóng</div><div class="font-black text-amber-900">${st.proj}</div></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span>So T-1: ${formatDeltaBadge(st.proj, st.p1)}</span>
+              <span>So T-2: ${formatDeltaBadge(st.proj, st.p2)}</span>
+            </div>
+            <div id="mobAreaDetail${idx}" class="hidden pt-2 border-t border-slate-200 text-[11px] text-slate-700 space-y-1">
+              <div><b>Đặc điểm:</b> ${st.info.notes}</div>
+              <div><b>Chi tiết tháng này:</b> ${subHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('') + `
+        <div class="rounded-xl p-3 bg-slate-900 text-white space-y-1.5 text-xs">
+          <div class="font-black uppercase text-yellow-300">Tổng Cộng Toàn Địa Bàn</div>
+          <div class="grid grid-cols-4 gap-1 text-center bg-slate-800 rounded-lg p-1.5">
+            <div><div class="text-[10px] text-slate-400">T-2</div><div class="font-bold">${totAreaP2}</div></div>
+            <div><div class="text-[10px] text-slate-400">T-1</div><div class="font-bold">${totAreaP1}</div></div>
+            <div><div class="text-[10px] text-blue-300">T.Này</div><div class="font-black text-blue-300">${totAreaCur}</div></div>
+            <div><div class="text-[10px] text-yellow-300">Dự phóng</div><div class="font-black text-yellow-300">${totAreaProj}</div></div>
+          </div>
+          <div class="flex justify-between text-[11px] pt-0.5">
+            <span>So T-1: ${formatDeltaBadge(totAreaProj, totAreaP1)}</span>
+            <span>So T-2: ${formatDeltaBadge(totAreaProj, totAreaP2)}</span>
+          </div>
+        </div>
+      `;
+
+      // Desktop Table cho Khu Vực
+      document.getElementById('areaForecastBody').innerHTML = areaListComputed.map((st, idx) => {
         const subEntries = Object.entries(st.subBreakdown).sort((a, b) => b[1] - a[1]);
         const subHtml = subEntries.length > 0
           ? subEntries.map(([k, v]) => `<span class="inline-block bg-white border border-slate-300 rounded px-2 py-0.5 mr-1.5 mb-1 text-xs"><b>${k}</b>: ${v} KH</span>`).join('')
@@ -1312,9 +1759,9 @@
             <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p2}</td>
             <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p1}</td>
             <td class="py-2.5 px-2 text-right font-black text-blue-900 bg-blue-50/60">${st.cur}</td>
-            <td class="py-2.5 px-2 text-right font-black text-amber-900 bg-yellow-50">${proj}</td>
-            <td class="py-2.5 px-2 text-right">${formatDeltaBadge(proj, st.p1)}</td>
-            <td class="py-2.5 px-3 text-right">${formatDeltaBadge(proj, st.p2)}</td>
+            <td class="py-2.5 px-2 text-right font-black text-amber-900 bg-yellow-50">${st.proj}</td>
+            <td class="py-2.5 px-2 text-right">${formatDeltaBadge(st.proj, st.p1)}</td>
+            <td class="py-2.5 px-3 text-right">${formatDeltaBadge(st.proj, st.p2)}</td>
           </tr>
           <tr id="areaDetailRow${idx}" class="hidden bg-slate-50">
             <td colspan="8" class="p-3 border-t border-slate-200 space-y-1.5">
@@ -1336,7 +1783,7 @@
         </tr>
       `;
 
-      // 2. TỔNG HỢP THEO NHÓM HÀNG (1 KH mua nhiều nhóm được tách đếm đủ)
+      // 2. NHÓM HÀNG
       const catStats = {};
       (STATE.config.categoryList || []).forEach(c => {
         catStats[c] = { name: c, p2: 0, p1: 0, cur: 0 };
@@ -1357,27 +1804,60 @@
       countCatRecords(p1Data, 'p1');
       countCatRecords(curData, 'cur');
 
-      let totCatP2 = 0, totCatP1 = 0, totCatCur = 0, totCatProj = 0;
-      const catBody = document.getElementById('categoryForecastBody');
-      catBody.innerHTML = Object.values(catStats).map(st => {
-        const proj = Math.round(st.cur * factor);
-        totCatP2 += st.p2;
-        totCatP1 += st.p1;
-        totCatCur += st.cur;
-        totCatProj += proj;
+      const catListComputed = Object.values(catStats).map(st => ({
+        ...st,
+        proj: Math.round(st.cur * factor)
+      }));
+      LAST_COMPUTED_FORECAST.cats = catListComputed;
 
-        return `
-          <tr class="hover:bg-amber-50/40 transition">
-            <td class="py-2.5 px-3 font-extrabold text-slate-900">${st.name}</td>
-            <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p2}</td>
-            <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p1}</td>
-            <td class="py-2.5 px-2 text-right font-black text-blue-900 bg-blue-50/60">${st.cur}</td>
-            <td class="py-2.5 px-2 text-right font-black text-amber-900 bg-yellow-50">${proj}</td>
-            <td class="py-2.5 px-2 text-right">${formatDeltaBadge(proj, st.p1)}</td>
-            <td class="py-2.5 px-3 text-right">${formatDeltaBadge(proj, st.p2)}</td>
-          </tr>
-        `;
-      }).join('') + `
+      let totCatP2 = 0, totCatP1 = 0, totCatCur = 0, totCatProj = 0;
+      catListComputed.forEach(st => {
+        totCatP2 += st.p2; totCatP1 += st.p1; totCatCur += st.cur; totCatProj += st.proj;
+      });
+
+      // Mobile Cards cho Nhóm Hàng
+      document.getElementById('categoryForecastMobileCards').innerHTML = catListComputed.map(st => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-amber-50/30 space-y-2">
+          <div class="font-extrabold text-xs text-slate-900">${st.name}</div>
+          <div class="grid grid-cols-4 gap-1 text-center bg-white rounded-lg p-1.5 border border-slate-200/80 text-xs">
+            <div><div class="text-[10px] text-slate-400 font-bold">T-2</div><div class="font-bold text-slate-700">${st.p2}</div></div>
+            <div><div class="text-[10px] text-slate-400 font-bold">T-1</div><div class="font-bold text-slate-700">${st.p1}</div></div>
+            <div class="bg-blue-50 rounded"><div class="text-[10px] text-blue-700 font-bold">T.Này</div><div class="font-black text-blue-900">${st.cur}</div></div>
+            <div class="bg-yellow-50 rounded"><div class="text-[10px] text-amber-800 font-bold">Dự phóng</div><div class="font-black text-amber-900">${st.proj}</div></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span>So T-1: ${formatDeltaBadge(st.proj, st.p1)}</span>
+            <span>So T-2: ${formatDeltaBadge(st.proj, st.p2)}</span>
+          </div>
+        </div>
+      `).join('') + `
+        <div class="rounded-xl p-3 bg-slate-900 text-white space-y-1.5 text-xs">
+          <div class="font-black uppercase text-yellow-300">Tổng Lượt Nhóm Hàng Bán Ra</div>
+          <div class="grid grid-cols-4 gap-1 text-center bg-slate-800 rounded-lg p-1.5">
+            <div><div class="text-[10px] text-slate-400">T-2</div><div class="font-bold">${totCatP2}</div></div>
+            <div><div class="text-[10px] text-slate-400">T-1</div><div class="font-bold">${totCatP1}</div></div>
+            <div><div class="text-[10px] text-blue-300">T.Này</div><div class="font-black text-blue-300">${totCatCur}</div></div>
+            <div><div class="text-[10px] text-yellow-300">Dự phóng</div><div class="font-black text-yellow-300">${totCatProj}</div></div>
+          </div>
+          <div class="flex justify-between text-[11px] pt-0.5">
+            <span>So T-1: ${formatDeltaBadge(totCatProj, totCatP1)}</span>
+            <span>So T-2: ${formatDeltaBadge(totCatProj, totCatP2)}</span>
+          </div>
+        </div>
+      `;
+
+      // Desktop Table cho Nhóm Hàng
+      document.getElementById('categoryForecastBody').innerHTML = catListComputed.map(st => `
+        <tr class="hover:bg-amber-50/40 transition">
+          <td class="py-2.5 px-3 font-extrabold text-slate-900">${st.name}</td>
+          <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p2}</td>
+          <td class="py-2.5 px-2 text-right font-bold text-slate-700">${st.p1}</td>
+          <td class="py-2.5 px-2 text-right font-black text-blue-900 bg-blue-50/60">${st.cur}</td>
+          <td class="py-2.5 px-2 text-right font-black text-amber-900 bg-yellow-50">${st.proj}</td>
+          <td class="py-2.5 px-2 text-right">${formatDeltaBadge(st.proj, st.p1)}</td>
+          <td class="py-2.5 px-3 text-right">${formatDeltaBadge(st.proj, st.p2)}</td>
+        </tr>
+      `).join('') + `
         <tr class="bg-slate-900 text-white font-black">
           <td class="py-2.5 px-3 uppercase">Tổng lượt Nhóm Hàng bán ra</td>
           <td class="py-2.5 px-2 text-right">${totCatP2}</td>
@@ -1390,38 +1870,249 @@
       `;
     }
 
-    async function runAIActionAdvisor() {
-      const box = document.getElementById('aiAdvisorBox');
-      const content = document.getElementById('aiAdvisorContent');
+    function showRuleBasedInsights() {
+      const box = document.getElementById('hotspotAdvisorBox');
+      const content = document.getElementById('hotspotAdvisorContent');
       box.classList.remove('hidden');
-      content.innerHTML = '<div class="flex items-center gap-2 font-bold text-emerald-800"><i class="fa-solid fa-spinner fa-spin"></i> Đang phân tích chéo số liệu Tháng -2, Tháng -1, Đặc điểm dân cư và Kho hành động cũ...</div>';
 
-      const areaSummary = document.getElementById('areaForecastBody').innerText;
-      const catSummary = document.getElementById('categoryForecastBody').innerText;
-      const oldActions = (STATE.actions || []).slice(0, 15).map(a => `[${a.type} - ${a.shopSource}] ${a.targetFocus}: ${a.content} (KQ: ${a.expectedResult})`).join('\n');
+      const droppingAreas = LAST_COMPUTED_FORECAST.areas
+        .filter(a => a.proj < a.p1 || a.proj < a.p2)
+        .sort((a, b) => (a.proj - a.p1) - (b.proj - b.p1))
+        .slice(0, 3);
 
-      const prompt = `Bạn là chuyên gia chiến lược bán lẻ Điện máy XANH 7266 (Hòa Hiệp Trung, Đông Hòa).
-Hãy phân tích bảng dự phóng khách hàng theo Khu vực và Nhóm hàng bên dưới (so sánh Tháng -2, Tháng -1 và Dự phóng tháng này), kết hợp với danh sách hành động cũ đã lưu để đề xuất 5 hành động thực chiến cụ thể ngay trong tuần này (nêu rõ đánh vào khu phố/công ty nào, nhóm hàng nào đang sụt giảm, dùng tờ rơi/phướn/trả chậm/Zalo ra sao). Trả lời tiếng Việt sắc bén, ngắn gọn, không dùng dấu chấm tròn bullet khi viết mẫu tin nhắn truyền thông.
+      const growingAreas = LAST_COMPUTED_FORECAST.areas
+        .filter(a => a.proj > a.p1 && a.proj > 0)
+        .sort((a, b) => (b.proj - b.p1) - (a.proj - a.p1))
+        .slice(0, 3);
 
-BẢNG KHU VỰC:
-${areaSummary}
+      const droppingCats = LAST_COMPUTED_FORECAST.cats
+        .filter(c => c.proj < c.p1 || c.proj < c.p2)
+        .sort((a, b) => (a.proj - a.p1) - (b.proj - b.p1))
+        .slice(0, 3);
 
-BẢNG NHÓM HÀNG:
-${catSummary}
-
-KHO HÀNH ĐỘNG & CƠ HỘI ĐÃ LƯU:
-${oldActions || 'Chưa có hành động cũ nào.'}`;
-
-      try {
-        const res = await callBackend('analyzeAI', { prompt });
-        content.innerHTML = marked.parse(res.text || '');
-      } catch (err) {
-        content.innerHTML = `<div class="text-rose-700 font-bold">Lỗi gọi AI: ${err.message}. Vui lòng mở Tab 4 (Quản Trị) để kiểm tra Gemini API Key và Link Apps Script.</div>`;
+      let html = '';
+      if (droppingAreas.length > 0) {
+        html += `<div>🔴 <b>Khu vực đang hụt số so với cùng kỳ:</b> ${droppingAreas.map(a => `${a.info.ward} (Dự phóng ${a.proj} vs T-1: ${a.p1})`).join('; ')}. Cần ưu tiên phát tờ rơi & treo phướn tuyến trọng điểm ở Tab 2.</div>`;
+      } else {
+        html += `<div>🟢 <b>Khu vực:</b> Tất cả khu vực đều đang giữ nhịp tốt hoặc chưa có dữ liệu giảm so với tháng trước.</div>`;
       }
+
+      if (droppingCats.length > 0) {
+        html += `<div>🟠 <b>Nhóm hàng cần kích cầu gấp:</b> ${droppingCats.map(c => `${c.name} (Dự phóng ${c.proj} vs T-1: ${c.p1})`).join('; ')}.</div>`;
+      }
+
+      if (growingAreas.length > 0) {
+        html += `<div>🚀 <b>Khu vực đang tăng trưởng tốt:</b> ${growingAreas.map(a => `${a.info.ward} (${a.proj} vs T-1: ${a.p1})`).join('; ')}.</div>`;
+      }
+
+      content.innerHTML = html;
+    }
+
+    function copyForecastZalo() {
+      const lines = [
+        `📈 DỰ PHÓNG KHÁCH HÀNG THEO KHU VỰC & NHÓM HÀNG - ĐMX 7266`,
+        `1. THEO KHU VỰC (Dự phóng vs T-1 / T-2):`
+      ];
+      LAST_COMPUTED_FORECAST.areas.forEach(a => {
+        lines.push(`- ${a.info.ward}: T.Này ${a.cur} | Dự phóng ${a.proj} (T-1: ${a.p1}, T-2: ${a.p2})`);
+      });
+      lines.push(`2. THEO NHÓM HÀNG (Dự phóng vs T-1 / T-2):`);
+      LAST_COMPUTED_FORECAST.cats.forEach(c => {
+        lines.push(`- ${c.name}: T.Này ${c.cur} | Dự phóng ${c.proj} (T-1: ${c.p1}, T-2: ${c.p2})`);
+      });
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã copy bảng dự phóng!', showConfirmButton: false, timer: 1800 });
+      });
     }
 
     // =========================================================================
-    // TAB 2: CƠ HỘI & HÀNH ĐỘNG HỌC HỎI
+    // TAB 2 (CÔNG KHAI): BẢN ĐỒ PHƯỜNG & THÔNG TIN ĐỊA BÀN (DARK THEME)
+    // =========================================================================
+    function renderWardCardsTab() {
+      const kw = (document.getElementById('wardSearchInput')?.value || '').toLowerCase();
+      const areas = (STATE.areas || []).filter(a => {
+        if (!kw) return true;
+        return [a.ward, a.mergedLabel, (a.subAreas || []).join(' '), a.notes, a.plan7266, a.bannerRoute, a.teamInCharge]
+          .join(' ').toLowerCase().includes(kw);
+      });
+
+      const grid = document.getElementById('wardDetailCardsGrid');
+      if (areas.length === 0) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-8 text-slate-400 text-sm">Không tìm thấy khu vực hoặc từ khóa phù hợp.</div>';
+        return;
+      }
+
+      grid.innerHTML = areas.map((a, idx) => {
+        const subChips = (a.subAreas || []).map(s =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-semibold">${s}</span>`
+        ).join('');
+
+        return `
+          <div class="dark-card rounded-2xl p-4 flex flex-col justify-between space-y-3 shadow-md">
+            <div class="space-y-2.5">
+              <!-- Header thẻ -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-extrabold text-sm sm:text-base text-yellow-400 leading-snug">${a.ward}</h3>
+                  ${a.mergedLabel ? `<div class="text-[11px] text-slate-400 mt-0.5">${a.mergedLabel}</div>` : ''}
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-950 border border-blue-700 text-sky-300 text-xs font-extrabold">${a.distanceKm} km</span>
+                  <div class="text-[11px] font-bold text-emerald-400 mt-1">${a.population}</div>
+                </div>
+              </div>
+
+              <!-- Các chip Khu phố / Công ty -->
+              <div class="flex flex-wrap gap-1.5">${subChips}</div>
+
+              <!-- Nội dung chi tiết -->
+              <div class="space-y-2 text-xs leading-relaxed pt-1 border-t border-slate-800">
+                <p class="text-slate-300">
+                  <b class="text-white">Đặc điểm & Đối thủ:</b> ${a.notes}
+                </p>
+                ${a.plan7266 ? `
+                <p class="text-slate-300">
+                  <b class="text-emerald-400">Kế hoạch 7266:</b> ${a.plan7266}
+                </p>` : ''}
+                ${a.bannerRoute ? `
+                <p class="text-slate-300">
+                  <b class="text-amber-300">Tuyến phướn:</b> ${a.bannerRoute}
+                </p>` : ''}
+              </div>
+            </div>
+
+            <!-- Footer thẻ: Nhân sự phụ trách & Nút Copy kế hoạch -->
+            <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
+              <div class="text-xs text-slate-400 flex items-center gap-1.5 truncate">
+                <i class="fa-solid fa-users text-sky-400"></i>
+                <span class="truncate">${a.teamInCharge || 'Tập thể ĐMX 7266'}</span>
+              </div>
+              <button type="button" onclick="copyWardPlan(${idx})" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl shrink-0 flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-copy"></i>
+                <span>Copy Kế Hoạch</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyWardPlan(idx) {
+      const kw = (document.getElementById('wardSearchInput')?.value || '').toLowerCase();
+      const areas = (STATE.areas || []).filter(a => {
+        if (!kw) return true;
+        return [a.ward, a.mergedLabel, (a.subAreas || []).join(' '), a.notes, a.plan7266, a.bannerRoute, a.teamInCharge]
+          .join(' ').toLowerCase().includes(kw);
+      });
+      const a = areas[idx];
+      if (!a) return;
+
+      const text = [
+        `📍 KẾ HOẠCH ĐỊA BÀN: ${a.ward} (${a.distanceKm} km)`,
+        `🏘️ Khu phố / Công ty: ${(a.subAreas || []).join(', ')}`,
+        `👥 Quy mô: ${a.population}`,
+        `📌 Đặc điểm & Đối thủ: ${a.notes}`,
+        `🚀 Kế hoạch 7266: ${a.plan7266 || ''}`,
+        `🚩 Tuyến phướn: ${a.bannerRoute || ''}`,
+        `👤 Phụ trách: ${a.teamInCharge || 'Team 7266'}`
+      ].join('\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `Đã copy kế hoạch ${a.ward}!`, showConfirmButton: false, timer: 1800 });
+      });
+    }
+
+    // =========================================================================
+    // TAB 3 (CÔNG KHAI): TIMELINE CƠ HỘI CHÍNH TỪNG THÁNG (DARK THEME)
+    // =========================================================================
+    function filterSeason(group) {
+      currentSeasonFilter = group;
+      document.querySelectorAll('.season-pill').forEach(btn => {
+        const isAll = group === 'ALL' && btn.textContent.includes('Tất cả');
+        const isMatch = isAll || btn.textContent.trim() === group;
+        btn.className = isMatch
+          ? 'season-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950'
+          : 'season-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700';
+      });
+      renderSeasonalOpportunities();
+    }
+
+    function renderSeasonalOpportunities() {
+      const list = SEASONAL_OPPORTUNITIES.filter(item =>
+        currentSeasonFilter === 'ALL' || item.group === currentSeasonFilter
+      );
+
+      const grid = document.getElementById('seasonalOpportunitiesGrid');
+      grid.innerHTML = list.map((item, idx) => `
+        <div class="dark-card rounded-2xl p-4 flex flex-col justify-between space-y-3 shadow-md">
+          <div class="space-y-2.5">
+            <!-- Nhãn chu kỳ & Mốc thời gian -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 text-[11px] font-bold">
+                ${item.badge}
+              </span>
+              <span class="text-[11px] font-semibold text-rose-400 flex items-center gap-1">
+                <i class="fa-regular fa-clock"></i> ${item.deadline}
+              </span>
+            </div>
+
+            <!-- Tiêu đề cơ hội -->
+            <h3 class="font-extrabold text-sm sm:text-base text-yellow-400 leading-snug">
+              ${item.title}
+            </h3>
+
+            <!-- Nhóm hàng & CTKM -->
+            <div class="space-y-1 text-xs">
+              <div class="text-sky-300">
+                <i class="fa-solid fa-box mr-1"></i>
+                <b>Nhóm hàng cơ hội:</b> <span class="text-slate-200">${item.categories}</span>
+              </div>
+              <div class="text-emerald-300">
+                <i class="fa-solid fa-tags mr-1"></i>
+                <b>CTKM:</b> <span class="text-slate-200">${item.promo}</span>
+              </div>
+            </div>
+
+            <!-- Box Checklist 3 bước hành động -->
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-slate-200">
+              ${item.steps.map((st, sIdx) => `<div>${sIdx + 1}. ${st}</div>`).join('')}
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="copySeasonalChecklist(${idx})" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow">
+              <i class="fa-solid fa-copy"></i>
+              <span>Copy Checklist & Kịch Bản</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copySeasonalChecklist(idx) {
+      const list = SEASONAL_OPPORTUNITIES.filter(item =>
+        currentSeasonFilter === 'ALL' || item.group === currentSeasonFilter
+      );
+      const item = list[idx];
+      if (!item) return;
+
+      const text = [
+        `🔥 CƠ HỘI THỰC CHIẾN 7266: ${item.title}`,
+        `⏰ Thời điểm: ${item.badge} (${item.deadline})`,
+        `📦 Nhóm hàng trọng tâm: ${item.categories}`,
+        `🎁 CTKM nhấn mạnh: ${item.promo}`,
+        `✅ Checklist hành động:`,
+        ...item.steps.map((s, i) => `${i + 1}. ${s}`)
+      ].join('\n');
+
+      navigator.clipboard.writeText(text).then(() => {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã copy checklist cơ hội!', showConfirmButton: false, timer: 1800 });
+      });
+    }
+
+    // =========================================================================
+    // TAB 4 (ADMIN): KHO CƠ HỘI & HÀNH ĐỘNG HỌC HỎI
     // =========================================================================
     async function submitActionForm(e) {
       e.preventDefault();
@@ -1445,7 +2136,7 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
         document.getElementById('actContent').value = '';
         document.getElementById('actResult').value = '';
         renderActionsList();
-        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã lưu Cơ hội / Hành động!', showConfirmButton: false, timer: 1800 });
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã lưu vào Kho học hỏi!', showConfirmButton: false, timer: 1800 });
       } catch (err) {
         record.id = 'LOCAL-ACT-' + Date.now();
         STATE.actions.unshift(record);
@@ -1467,7 +2158,7 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
     }
 
     function renderActionsList() {
-      const kw = (document.getElementById('actSearchInput').value || '').toLowerCase();
+      const kw = (document.getElementById('actSearchInput')?.value || '').toLowerCase();
       const list = (STATE.actions || []).filter(a => {
         const matchType = currentActionFilter === 'ALL' || a.type === currentActionFilter;
         const matchKw = !kw || [a.shopSource, a.targetFocus, a.content, a.expectedResult, a.author].join(' ').toLowerCase().includes(kw);
@@ -1475,6 +2166,7 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
       });
 
       const container = document.getElementById('actionsListContainer');
+      if (!container) return;
       if (list.length === 0) {
         container.innerHTML = '<div class="col-span-2 text-center py-8 text-slate-400 text-sm">Chưa có dữ liệu cơ hội / hành động nào khớp bộ lọc.</div>';
         return;
@@ -1499,7 +2191,7 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
               <span class="font-bold text-slate-600">Trạng thái: <b class="text-blue-700">${a.status}</b></span>
-              ${isAdminUnlocked ? `<button onclick="deleteActionItem('${a.id}')" class="text-rose-600 hover:underline font-bold">Xóa</button>` : `<span class="text-slate-400">${a.author || ''}</span>`}
+              <button onclick="deleteActionItem('${a.id}')" class="text-rose-600 hover:underline font-bold">Xóa</button>
             </div>
           </div>
         `;
@@ -1519,15 +2211,11 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
     }
 
     // =========================================================================
-    // TAB 3: IMPORT EXCEL/CSV THÁNG -1/-2, TÀI NGUYÊN ĐỊA BÀN & LỊCH SỬ KHÁCH
+    // TAB 5 (ADMIN): IMPORT EXCEL/CSV THÁNG -1/-2 & LỊCH SỬ KHÁCH
     // =========================================================================
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      if (!isAdminUnlocked) {
-        e.target.value = '';
-        return openAdminModal();
-      }
 
       const reader = new FileReader();
       reader.onload = async (evt) => {
@@ -1563,7 +2251,6 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
     }
 
     async function handlePastedTable() {
-      if (!isAdminUnlocked) return openAdminModal();
       const raw = document.getElementById('pasteTableInput').value.trim();
       if (!raw) return Swal.fire('Trống dữ liệu', 'Vui lòng dán bảng dữ liệu vào ô trước.', 'warning');
 
@@ -1601,27 +2288,15 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
       }
     }
 
-    function renderAreaResourceTable() {
-      const tbody = document.getElementById('areaResourceBody');
-      tbody.innerHTML = (STATE.areas || []).map(a => `
-        <tr class="hover:bg-yellow-50/60">
-          <td class="py-2.5 px-3 font-extrabold text-slate-900">${a.ward}</td>
-          <td class="py-2.5 px-3 text-slate-700">${(a.subAreas || []).join(', ')}</td>
-          <td class="py-2.5 px-2 text-center font-bold text-blue-800">${a.distanceKm} Km</td>
-          <td class="py-2.5 px-2 text-right font-bold text-slate-800">${a.population}</td>
-          <td class="py-2.5 px-3 text-slate-700">${a.notes}</td>
-        </tr>
-      `).join('');
-    }
-
     function renderCustomerHistoryTable() {
-      const kw = (document.getElementById('custSearchInput').value || '').toLowerCase();
+      const kw = (document.getElementById('custSearchInput')?.value || '').toLowerCase();
       const rows = (STATE.currentData || []).slice().reverse().filter(r => {
         if (!kw) return true;
         return [r.date, r.staff, r.customer, r.ward1, r.subArea1, r.ward2, r.subArea2, r.categories, r.channels].join(' ').toLowerCase().includes(kw);
       });
 
       const tbody = document.getElementById('customerHistoryBody');
+      if (!tbody) return;
       if (rows.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-slate-400">Chưa có bản ghi khách hàng nào.</td></tr>';
         return;
@@ -1637,7 +2312,7 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
           <td class="py-2 px-2 font-bold text-amber-800">${r.categories}</td>
           <td class="py-2 px-2 text-slate-600">${r.channels}</td>
           <td class="py-2 px-3 text-center">
-            ${isAdminUnlocked ? `<button onclick="deleteCustomerItem('${r.id}')" class="text-rose-600 hover:underline font-bold">Xóa</button>` : '<span class="text-slate-300">Khóa</span>'}
+            <button onclick="deleteCustomerItem('${r.id}')" class="text-rose-600 hover:underline font-bold">Xóa</button>
           </td>
         </tr>
       `).join('');
@@ -1665,21 +2340,31 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
     }
 
     // =========================================================================
-    // TAB 4: QUẢN TRỊ TOÀN QUYỀN (SUPER ADMIN)
+    // TAB 6 (ADMIN): ĐĂNG NHẬP ẨN/HIỆN TAB 4, 5, 6 & CẤU HÌNH TOÀN QUYỀN
     // =========================================================================
-    async function openAdminModal() {
+    async function toggleAdminAuth() {
       if (isAdminUnlocked) {
-        switchTab(4);
+        // Khóa lại và ẩn Tab 4, 5, 6
+        isAdminUnlocked = false;
+        adminPinSession = '';
+        document.getElementById('adminLockIcon').className = 'fa-solid fa-lock text-amber-400';
+        document.getElementById('adminBtnLabel').textContent = 'Admin';
+        document.querySelectorAll('.admin-only-tab').forEach(el => el.classList.add('hidden'));
+        const nav = document.getElementById('mainTabBar');
+        nav.classList.remove('grid-cols-3', 'sm:grid-cols-6');
+        nav.classList.add('grid-cols-3');
+        switchTab(1);
+        Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Đã khóa chế độ Admin', showConfirmButton: false, timer: 1500 });
         return;
       }
 
       const { value: pin } = await Swal.fire({
-        title: 'Mở Khóa Quản Trị Admin',
+        title: 'Đăng Nhập Quản Trị (Admin)',
         input: 'password',
-        inputLabel: 'Nhập Mã PIN Quản Trị (Mặc định lần đầu: 7266)',
+        inputLabel: 'Nhập Mã PIN Quản Trị để mở Tab 4, 5, 6 (Mặc định: 7266)',
         inputPlaceholder: 'Nhập mã PIN...',
         showCancelButton: true,
-        confirmButtonText: 'Xác nhận',
+        confirmButtonText: 'Mở Khóa',
         cancelButtonText: 'Hủy'
       });
 
@@ -1701,12 +2386,16 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
       isAdminUnlocked = true;
       adminPinSession = pin;
       document.getElementById('adminLockIcon').className = 'fa-solid fa-lock-open text-emerald-400';
-      document.getElementById('adminBtnLabel').textContent = 'Admin (Mở)';
-      document.getElementById('adminLockedNotice').classList.add('hidden');
-      document.getElementById('adminPanelContent').classList.remove('hidden');
-      switchTab(4);
+      document.getElementById('adminBtnLabel').textContent = 'Khóa Admin';
+
+      document.querySelectorAll('.admin-only-tab').forEach(el => el.classList.remove('hidden'));
+      const nav = document.getElementById('mainTabBar');
+      nav.classList.remove('grid-cols-3');
+      nav.classList.add('grid-cols-3', 'sm:grid-cols-6');
+
       renderAll();
-      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã mở khóa toàn quyền Quản trị!', showConfirmButton: false, timer: 1800 });
+      switchTab(6);
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã mở khóa Tab 4, 5, 6!', showConfirmButton: false, timer: 1800 });
     }
 
     function renderAdminEditors() {
@@ -1725,6 +2414,11 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
           </div>
           <input type="text" value="${escapeHtml((a.subAreas || []).join(', '))}" onchange="STATE.areas[${idx}].subAreas = this.value.split(',').map(s=>s.trim()).filter(Boolean)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Các khu phố/công ty ngăn cách bởi dấu phẩy..." />
           <input type="text" value="${escapeHtml(a.notes)}" onchange="STATE.areas[${idx}].notes = this.value" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Đặc điểm dân cư & Đối thủ..." />
+          <input type="text" value="${escapeHtml(a.plan7266 || '')}" onchange="STATE.areas[${idx}].plan7266 = this.value" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Kế hoạch 7266..." />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(a.bannerRoute || '')}" onchange="STATE.areas[${idx}].bannerRoute = this.value" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Tuyến phướn..." />
+            <input type="text" value="${escapeHtml(a.teamInCharge || '')}" onchange="STATE.areas[${idx}].teamInCharge = this.value" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" placeholder="Nhân sự phụ trách..." />
+          </div>
         </div>
       `).join('');
     }
@@ -1751,13 +2445,12 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
     }
 
     function addNewAreaBlock() {
-      STATE.areas.push({ ward: 'Khu vực mới', subAreas: ['Khu phố 1'], distanceKm: 5, population: '5,000', notes: '' });
+      STATE.areas.push({ ward: 'Khu vực mới', mergedLabel: '', subAreas: ['Khu phố 1'], distanceKm: 5, population: '5,000 dân', notes: '', plan7266: '', bannerRoute: '', teamInCharge: '' });
       renderAdminEditors();
     }
 
     async function saveAllAdminSettings() {
       const newPin = document.getElementById('cfgNewPin').value.trim();
-      const geminiApiKey = document.getElementById('cfgGeminiKey').value.trim();
       const gasUrl = document.getElementById('cfgGasUrl').value.trim();
       if (gasUrl) localStorage.setItem('DMX7266_GAS_URL', gasUrl);
 
@@ -1766,7 +2459,6 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
         const res = await callBackend('saveConfig', {
           pin: adminPinSession,
           newPin,
-          geminiApiKey,
           config: {
             staffList: STATE.config.staffList,
             categoryList: STATE.config.categoryList,
@@ -1777,14 +2469,13 @@ ${oldActions || 'Chưa có hành động cũ nào.'}`;
         if (newPin && newPin.length >= 4) adminPinSession = newPin;
         STATE = res.data;
         localStorage.setItem('DMX7266_CACHE_DATA', JSON.stringify(STATE));
-        document.getElementById('cfgGeminiKey').value = '';
         document.getElementById('cfgNewPin').value = '';
         renderAll();
         Swal.fire('Đã lưu toàn quyền!', 'Toàn bộ thay đổi đã đồng bộ cho tất cả Chiến Binh.', 'success');
       } catch (err) {
         localStorage.setItem('DMX7266_CACHE_DATA', JSON.stringify(STATE));
         renderAll();
-        Swal.fire('Lưu ý kết nối', 'Đã lưu cấu hình trên trình duyệt này, nhưng chưa đẩy được lên Google Sheets: ' + err.message, 'warning');
+        Swal.fire('Đã lưu trên trình duyệt', 'Chưa đẩy được lên Google Sheets: ' + err.message, 'warning');
       }
     }
 
