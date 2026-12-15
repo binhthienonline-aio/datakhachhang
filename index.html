@@ -149,7 +149,7 @@
     <!-- ===================================================================== -->
     <section id="tabPanel-1" class="space-y-6">
 
-      <!-- KHỐI 1: SOÁT SỐ NHẬP LIỆU HÔM NAY (ĐÃ XÓA NÚT COPY ZALO & BỎ THIÊN, TÂM) -->
+      <!-- KHỐI 1: SOÁT SỐ NHẬP LIỆU HÔM NAY -->
       <div class="luxury-glass rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-800">
           <div class="flex items-center gap-2.5">
@@ -219,10 +219,10 @@
               <p class="text-[11px] text-slate-400">Chọn Chiến binh 1 lần • Bấm <strong class="text-amber-300">+ Thêm thông tin KH 2, KH 3</strong> để nhập dồn và lưu 1 lần duy nhất</p>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <!-- ADMIN ĐIỀU CHỈNH NHANH TẠI TAB 1 -->
-            <button type="button" onclick="openTab1QuickAdminEditor()" class="admin-only-btn hidden px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-extrabold border border-amber-400/40 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-sliders"></i> Quản lý nhanh Tab 1
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- BỘ CÔNG CỤ TOÀN QUYỀN ADMIN NGAY TẠI TAB 1 -->
+            <button type="button" onclick="openFullButtonManagerModal('staff')" class="admin-only-btn hidden px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-xs font-extrabold border border-amber-400/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders"></i> Quản lý toàn bộ nút Tab 1 (Thêm / Sửa / Xóa)
             </button>
             <button type="button" onclick="resetCustomerForms()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
               <i class="fa-solid fa-eraser mr-1"></i> Làm trống phiếu
@@ -238,9 +238,11 @@
                 <label class="block text-xs font-extrabold text-amber-300 uppercase">
                   <i class="fa-solid fa-id-badge mr-1"></i> 1. Chọn Chiến Binh Nhập Liệu *
                 </label>
-                <button type="button" onclick="quickAddStaffPrompt()" class="admin-only-btn hidden text-[11px] font-bold text-emerald-400 hover:underline">
-                  + Thêm / Sửa Chiến binh
-                </button>
+                <div class="admin-only-btn hidden flex items-center gap-2">
+                  <button type="button" onclick="openFullButtonManagerModal('staff')" class="text-[11px] font-bold text-amber-300 hover:underline">
+                    <i class="fa-solid fa-pen-to-square mr-0.5"></i> Thêm / Xóa Chiến binh
+                  </button>
+                </div>
               </div>
               <div id="batchStaffChips" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
             </div>
@@ -281,7 +283,7 @@
         </div>
       </div>
 
-      <!-- KHỐI 3: TỔNG KẾT ĐIỂM ĐẾN & DỰ PHÓNG (1 BẢNG GỌN NHƯ ẢNH + 2 TAB NHỎ ĐỊA PHƯƠNG / NHÓM HÀNG) -->
+      <!-- KHỐI 3: TỔNG KẾT ĐIỂM ĐẾN & DỰ PHÓNG (1 BẢNG GỌN + 2 TAB NHỎ ĐỊA PHƯƠNG / NHÓM HÀNG) -->
       <div class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
@@ -292,12 +294,11 @@
               </h2>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
-              Đối chiếu lũy kế cùng kỳ &amp; dự phóng cuối tháng theo 9 Phường/Xã chính (có nút bung chi tiết từng Khu phố/Thôn)
+              Đối chiếu lũy kế cùng kỳ &amp; dự phóng cuối tháng theo 9 Phường/Xã chính (bấm nút Khu phố để bung chi tiết)
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- 2 TAB NHỎ: ĐỊA PHƯƠNG / NHÓM HÀNG -->
             <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700">
               <button id="subTabWardBtn" onclick="switchSummarySubTab('ward')"
                 class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 transition">
@@ -324,12 +325,10 @@
           </div>
         </div>
 
-        <!-- BẢNG 1 (GỌN ĐẸP THEO 2 TAB NHỎ ĐỊA PHƯƠNG / NHÓM HÀNG) -->
         <div class="overflow-x-auto rounded-xl border border-slate-800 custom-scrollbar">
           <table id="wardSummaryTable" class="w-full text-xs border-collapse whitespace-nowrap"></table>
         </div>
 
-        <!-- BẢNG 2: GIỮ NGUYÊN TỔNG KẾT ĐIỂM ĐẾN & DỰ PHÓNG THEO CHIẾN BINH -->
         <div class="pt-2">
           <h3 class="text-xs font-extrabold text-amber-300 uppercase mb-2.5 flex items-center gap-2">
             <i class="fa-solid fa-users-viewfinder"></i> Tổng Kết Điểm Đến &amp; Dự Phóng Theo Chiến Binh
@@ -343,28 +342,30 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: THÔNG TIN PHƯỜNG (CÓ NÚT AI VÀNG + NÚT CÂY BÚT SỬA TAY KHI ADMIN) -->
+    <!-- TAB 2: THÔNG TIN PHƯỜNG (TOÀN QUYỀN ADMIN: THÊM / SỬA / XÓA + AI)     -->
     <!-- ===================================================================== -->
     <section id="tabPanel-2" class="hidden space-y-5">
       <div class="luxury-glass rounded-2xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-amber-300 uppercase flex items-center gap-2">
-              <i class="fa-solid fa-map-location-dot"></i> Thông Tin Địa Bàn 9 Phường / Xã Chính (7266)
+              <i class="fa-solid fa-map-location-dot"></i> Thông Tin Địa Bàn Phường / Xã (7266)
             </h2>
             <p class="text-[11px] text-slate-400 mt-0.5">
               Khoảng cách (Km) • Thông tin địa lý • Số lượng dân cư • Vụ mùa • Đặc điểm dân cư khu phố • Cơ hội • Thu nhập • Trường học / Chợ lớn
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <!-- NÚT AI THÔNG MINH MÀU VÀNG CHO ADMIN -->
             <button onclick="aiEnrichAllWards()" class="admin-only-btn hidden px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-105 text-slate-950 text-xs font-black shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Bổ Sung Tất Cả Phường
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Bổ Sung Tất Cả
             </button>
-            <div class="relative flex-1 sm:w-64">
+            <button onclick="addNewWardModal()" class="admin-only-btn hidden px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-extrabold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Thêm Phường/Xã
+            </button>
+            <div class="relative flex-1 sm:w-60">
               <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input id="wardSearchInput" oninput="renderTerritoryCards()" type="text"
-                placeholder="Tìm phường, khu phố/thôn, chợ, trường..."
+                placeholder="Tìm phường, khu phố/thôn, chợ..."
                 class="w-full rounded-xl bg-slate-900 border border-slate-700 pl-9 pr-3.5 py-2 text-xs text-white outline-none focus:border-amber-400" />
             </div>
           </div>
@@ -375,7 +376,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 3: CƠ HỘI THÁNG (CÓ NÚT AI VÀNG + NÚT CÂY BÚT SỬA TAY KHI ADMIN)   -->
+    <!-- TAB 3: CƠ HỘI THÁNG (TOÀN QUYỀN ADMIN: THÊM / SỬA / XÓA + AI)         -->
     <!-- ===================================================================== -->
     <section id="tabPanel-3" class="hidden space-y-5">
       <div class="luxury-glass rounded-2xl p-4 sm:p-6">
@@ -388,18 +389,16 @@
               Lịch mùa vụ địa phương, chu kỳ lương KCN, mùa biển, mùa lúa và thời điểm vàng kích cầu từng ngành hàng
             </p>
           </div>
-          <!-- NÚT AI BỔ SUNG & THÊM MỚI CHO ADMIN -->
-          <div class="admin-only-btn hidden flex items-center gap-2">
+          <div class="admin-only-btn hidden flex flex-wrap items-center gap-2">
             <button onclick="aiEnrichOpportunities()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-105 text-slate-950 text-xs font-black shadow transition flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Bổ Sung Cơ Hội Mới
+              <i class="fa-solid fa-wand-magic-sparkles"></i> AI Đề Xuất &amp; Bổ Sung Cơ Hội
             </button>
-            <button onclick="editOpportunityModal(null)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-plus"></i> Thêm Mục
+            <button onclick="editOpportunityModal(null)" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 text-xs font-extrabold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Thêm Cơ Hội Mới
             </button>
           </div>
         </div>
 
-        <!-- BỘ LỌC THÁNG -->
         <div id="oppFilterBar" class="flex flex-wrap gap-2 mb-4"></div>
         <div id="opportunityCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
@@ -443,7 +442,7 @@
           </div>
 
           <div class="md:col-span-8">
-            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1.5">3. Tóm Tắt Cơ Hội / Hành Động Đã Làm (Tự động điền khi up Excel/CSV hoặc nhập thêm)</label>
+            <label class="block text-[11px] font-bold text-slate-300 uppercase mb-1.5">3. Tóm Tắt Cơ Hội / Hành Động Đã Làm</label>
             <input id="learnNoteInput" type="text" placeholder="VD: Chạy phướn KCN Hòa Hiệp kết hợp tư vấn trả góp 0% tăng 35% đơn ICT..."
               class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-400" />
           </div>
@@ -528,7 +527,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 6: QUẢN TRỊ & HỎI ĐÁP CHUYÊN SÂU VỚI AI (XUẤT BẢN SẠCH COPY LINE) -->
+    <!-- TAB 6: QUẢN TRỊ TOÀN DIỆN & AI CỐ VẤN CHIẾN LƯỢC (COPY SẠCH LINE)    -->
     <!-- ===================================================================== -->
     <section id="tabPanel-6" class="hidden space-y-6">
 
@@ -544,7 +543,7 @@
                 Trợ Lý AI Cố Vấn Hành Động Thực Chiến &amp; Xuất Bản Sạch Copy LINE
               </h2>
               <p class="text-[11px] text-slate-400 mt-0.5">
-                Tổng hợp toàn bộ Data thực tế 7266 + Dữ liệu địa bàn 9 Phường/Xã + Kho học hỏi các shop trong/ngoài tỉnh để đề xuất hành động hiệu quả nhất
+                Tổng hợp toàn bộ Data thực tế 7266 + Dữ liệu địa bàn Phường/Xã + Kho học hỏi các shop trong/ngoài tỉnh để đề xuất hành động hiệu quả nhất
               </p>
             </div>
           </div>
@@ -553,7 +552,6 @@
           </span>
         </div>
 
-        <!-- GỢI Ý CÂU HỎI CHIẾN LƯỢC NHANH -->
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="setAiPromptPreset('Đề xuất kế hoạch hành động thực chiến 7 ngày tới cho 9 Phường/Xã tại ĐMX 7266 để bứt phá doanh số ICT, Máy lạnh và Tủ lạnh dựa trên dữ liệu đã học.')"
             class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/25 text-xs font-semibold transition">
@@ -596,15 +594,43 @@
         </div>
       </div>
 
+      <!-- TRUNG TÂM QUẢN TRỊ TOÀN BỘ NÚT BẤM & DANH MỤC WEB (KHÔNG CẦN SỬA CODE) -->
+      <div class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-amber-300 uppercase flex items-center gap-2">
+              <i class="fa-solid fa-sliders"></i> Trung Tâm Quản Trị Toàn Bộ Nút Bấm &amp; Danh Mục Web (Tự Làm Trên Web)
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              Admin tự thêm, sửa tên, xóa bất kỳ nút nào trên toàn bộ các Tab (Chiến binh, Phường/Xã, Khu phố/Thôn, Nhóm hàng, Kênh tiếp cận, Cơ hội)
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openFullButtonManagerModal('staff')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 text-xs font-bold">
+              <i class="fa-solid fa-users mr-1"></i> Nút Chiến Binh
+            </button>
+            <button onclick="openFullButtonManagerModal('wards')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 text-xs font-bold">
+              <i class="fa-solid fa-map-pin mr-1"></i> Nút Phường/Xã &amp; Khu Phố
+            </button>
+            <button onclick="openFullButtonManagerModal('categories')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
+              <i class="fa-solid fa-layer-group mr-1"></i> Nút Nhóm Hàng
+            </button>
+            <button onclick="openFullButtonManagerModal('channels')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-400/30 text-xs font-bold">
+              <i class="fa-solid fa-bullhorn mr-1"></i> Nút Kênh Tiếp Cận
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- NẠP DANH MỤC PHƯỜNG/XÃ & KHU PHỐ/THÔN TỪ EXCEL -->
       <div class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-amber-300 uppercase flex items-center gap-2">
-              <i class="fa-solid fa-map"></i> Nạp Danh Mục 9 Phường/Xã, Khu Phố/Thôn &amp; Thông Tin Phường
+              <i class="fa-solid fa-map"></i> Nạp Danh Mục Phường/Xã, Khu Phố/Thôn &amp; Thông Tin Phường Từ Excel
             </h2>
             <p class="text-[11px] text-slate-400 mt-0.5">
-              Đồng bộ tự động với Tab 1 (chọn Phường hiện Khu phố/Thôn) và Tab 2 (thông tin chi tiết từng Phường)
+              Tự động lọc bỏ dòng tiêu đề "Phường" thừa và tự động tách từng Khu phố / Thôn thành từng nút chọn riêng biệt
             </p>
           </div>
           <button onclick="downloadTerritoryTemplate()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold transition flex items-center gap-1.5">
@@ -639,7 +665,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 luxury-glass rounded-2xl p-5 space-y-4">
           <h3 class="text-sm font-extrabold text-white uppercase flex items-center gap-2">
-            <i class="fa-solid fa-users-gear text-sky-400"></i> Danh Sách Chiến Binh (Đã Bỏ Thiên &amp; Tâm)
+            <i class="fa-solid fa-users-gear text-sky-400"></i> Cấu Hình Nhanh Chiến Binh &amp; Cloud
           </h3>
           <textarea id="cfgStaffTextarea" rows="3"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs text-slate-200 outline-none focus:border-amber-400"></textarea>
@@ -666,7 +692,7 @@
             <i class="fa-solid fa-triangle-exclamation"></i> Quản Lý Dữ Liệu Sạch (Reset Hệ Thống)
           </h3>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Sử dụng các nút dưới đây khi anh muốn xóa sạch dữ liệu cũ trên trình duyệt và Google Sheets để nạp lại bộ data mới từ đầu:
+            Sử dụng các nút dưới đây khi anh muốn làm sạch dữ liệu cũ trên trình duyệt và Google Sheets:
           </p>
           <div class="space-y-2.5">
             <button onclick="confirmClearCloud('orders')" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold text-left flex items-center justify-between">
@@ -692,12 +718,12 @@
     // ==================== KHỞI TẠO & CẤU HÌNH MẶC ĐỊNH ====================
     const STORAGE_KEYS = {
       WEBAPP_URL: 'dmx7266_luxury_webapp_url',
-      CACHE_STATE: 'dmx7266_luxury_state_v2',
+      CACHE_STATE: 'dmx7266_luxury_state_v3',
       SAVED_STAFF: 'dmx7266_last_staff',
       ADMIN_UNLOCKED: 'dmx7266_admin_unlocked'
     };
 
-    const CATEGORY_COLS = [
+    const DEFAULT_CATEGORY_OBJS = [
       { key: 'ICT', label: 'ICT', icon: 'fa-mobile-screen-button' },
       { key: 'LAPTOP', label: 'LAPTOP', icon: 'fa-laptop' },
       { key: 'RO', label: 'RO', icon: 'fa-droplet' },
@@ -709,11 +735,11 @@
       { key: 'GD LẮP ĐẶT', label: 'GD LẮP ĐẶT', icon: 'fa-blender' }
     ];
 
-    // 9 PHƯỜNG / XÃ CHÍNH CHUẨN THEO YÊU CẦU + KHU PHỐ / THÔN PHÂN CẤP
+    // 9 PHƯỜNG / XÃ CHÍNH CHUẨN + KHU PHỐ / THÔN TÁCH RIÊNG TỪNG NÚT & BỎ SỐ Ở ĐẦU
     const DEFAULT_9_WARDS = [
       {
         ward: 'Hòa Hiệp Trung',
-        hamlets: ['Khu phố Phú Hiệp 1', 'Khu phố Phú Hiệp 2', 'Khu phố Phú Hiệp 3', 'Khu phố Phú Hòa', 'Khu phố Phú Thọ 1', 'Khu phố Phú Thọ 2', 'Khu phố Phú Thọ 3'],
+        hamlets: ['Phú Hiệp 1', 'Phú Hiệp 2', 'Phú Hiệp 3', 'Phú Hòa', 'Phú Thọ 1', 'Phú Thọ 2', 'Phú Thọ 3'],
         distance: '0 - 2.5 km',
         geography: 'Trung tâm phường cũ, nằm dọc trục QL29 và đường ĐT645 kết nối trực tiếp siêu thị ĐMX 7266.',
         population: 'Khoảng 22.800 nhân khẩu (hơn 5.400 hộ dân), mật độ tập trung cao quanh Chợ Phú Hiệp và trục QL29.',
@@ -725,7 +751,7 @@
       },
       {
         ward: 'Hòa Hiệp Bắc',
-        hamlets: ['Khu phố Mỹ Hòa', 'Khu phố Phú Lạc', 'Khu phố Phước Lâm', 'Khu phố Thọ Lâm', 'KCN Hòa Hiệp Bắc'],
+        hamlets: ['Mỹ Hòa', 'Phú Lạc', 'Phước Lâm', 'Thọ Lâm', 'KCN Hòa Hiệp Bắc'],
         distance: '2.5 - 5.5 km',
         geography: 'Phía Bắc siêu thị 7266, tiếp giáp biển Đông và Khu công nghiệp Hòa Hiệp Bắc.',
         population: 'Khoảng 15.200 nhân khẩu thường trú cùng hơn 6.500 công nhân tạm trú tại các khu nhà trọ KCN.',
@@ -737,7 +763,7 @@
       },
       {
         ward: 'Hòa Tâm',
-        hamlets: ['Thôn Phước Tân', 'Thôn Phước Giang', 'Thôn Đồng Bé', 'Thôn Bãi Gốc'],
+        hamlets: ['Phước Tân', 'Phước Giang', 'Đồng Bé', 'Bãi Gốc'],
         distance: '7 - 12 km',
         geography: 'Khu vực ven biển phía Nam, địa hình đồi cát ven biển và khu kinh tế Nam Phú Yên.',
         population: 'Khoảng 8.900 nhân khẩu (hơn 2.100 hộ), phân bố dọc tuyến đường ven biển Phước Tân - Bãi Ngà.',
@@ -749,7 +775,7 @@
       },
       {
         ward: 'Hòa Tân Đông',
-        hamlets: ['Thôn Hội Cư', 'Thôn Phú Khê 1', 'Thôn Phú Khê 2', 'Thôn Xuân Thạnh 1', 'Thôn Xuân Thạnh 2', 'Thôn Cảnh Phước'],
+        hamlets: ['Hội Cư', 'Phú Khê 1', 'Phú Khê 2', 'Xuân Thạnh 1', 'Xuân Thạnh 2', 'Cảnh Phước'],
         distance: '4 - 8 km',
         geography: 'Vùng đồng bằng thuần nông trù phú phía Tây đường sắt Bắc - Nam và QL1A.',
         population: 'Khoảng 14.600 nhân khẩu (gần 3.700 hộ), dân cư ổn định theo cụm thôn truyền thống.',
@@ -761,7 +787,7 @@
       },
       {
         ward: 'Hòa Xuân Tây',
-        hamlets: ['Khu phố Nam Bình 1', 'Khu phố Nam Bình 2', 'Khu phố Phước Lương', 'Khu phố Bàn Thạch', 'Khu phố Thạch Chẩm'],
+        hamlets: ['Nam Bình 1', 'Nam Bình 2', 'Phước Lương', 'Bàn Thạch', 'Thạch Chẩm'],
         distance: '3.5 - 7 km',
         geography: 'Nằm dọc Quốc lộ 1A và sông Bàn Thạch, cửa ngõ giao thông huyết mạch phía Tây Nam.',
         population: 'Khoảng 16.400 nhân khẩu (khoảng 4.000 hộ), tập trung sầm uất quanh khu vực ga Bàn Thạch và QL1A.',
@@ -773,19 +799,19 @@
       },
       {
         ward: 'Hòa Xuân Đông',
-        hamlets: ['Thôn Hiệp Đồng', 'Thôn Phú Khê', 'Thôn Thạch Tuân 1', 'Thôn Thạch Tuân 2', 'Thôn Bàn Nham Bắc', 'Thôn Bàn Nham Nam'],
+        hamlets: ['Bàn Thạch', 'Phú Khê 1', 'Phú Khê 2', 'Thạch Tuân 1', 'Thạch Tuân 2', 'Hiệp Đồng'],
         distance: '3 - 6.5 km',
         geography: 'Nằm giữa QL1A và vùng ven biển Hòa Hiệp Nam, địa hình đồng bằng xen lẫn gò đồi.',
         population: 'Khoảng 13.800 nhân khẩu (hơn 3.400 hộ), dân cư hiền hòa, gắn kết cộng đồng cao.',
         season: 'Vụ mùa lúa tháng 3-4 và tháng 7-8; mùa nắng nóng cao điểm từ tháng 4 đến tháng 8.',
-        hamletTraits: 'Thạch Tuân 1-2 & Bàn Nham Bắc-Nam nhiều gia đình trẻ tách hộ xây nhà mới có nhu cầu sắm trọn gói nội thất điện máy.',
+        hamletTraits: 'Thạch Tuân 1-2 & Hiệp Đồng nhiều gia đình trẻ tách hộ xây nhà mới có nhu cầu sắm trọn gói nội thất điện máy.',
         opportunity: 'Khai thác tốt combo điện máy nhà mới (Tivi + Tủ lạnh + Máy giặt + Máy lạnh) và kênh người thân giới thiệu.',
         income: 'Nông nghiệp lúa nước, công nhân làm việc tại KCN Hòa Hiệp và xưởng may Rapexco / Anhuco.',
         schoolsMarkets: 'Chợ Thạch Tuân, Trường THCS Phan Chu Trinh, Tiểu học Hòa Xuân Đông.'
       },
       {
         ward: 'Hòa Xuân Nam',
-        hamlets: ['Thôn Hảo Sơn Bắc', 'Thôn Hảo Sơn Nam', 'Thôn Vũng Rô', 'Thôn Đá Bia'],
+        hamlets: ['Hảo Sơn Bắc', 'Hảo Sơn Nam', 'Vũng Rô', 'Đá Bia'],
         distance: '10 - 18 km',
         geography: 'Khu vực chân đèo Cả và vịnh Vũng Rô, cảnh quan núi biển đặc trưng phía cực Nam.',
         population: 'Khoảng 7.600 nhân khẩu (gần 1.900 hộ), tập trung tại cụm Hảo Sơn và làng chài Vũng Rô.',
@@ -797,7 +823,7 @@
       },
       {
         ward: 'Hòa Hiệp Nam',
-        hamlets: ['Khu phố Đa Ngư', 'Khu phố Phú Thọ', 'Khu phố Thọ Lâm', 'Khu phố Mỹ Hòa Nam'],
+        hamlets: ['Đa Ngư', 'Phú Thọ', 'Thọ Lâm', 'Mỹ Hòa Nam'],
         distance: '2 - 5 km',
         geography: 'Liền kề phía Đông Nam siêu thị 7266, trải dài theo bờ biển và cảng cá Đa Ngư.',
         population: 'Khoảng 14.900 nhân khẩu (hơn 3.500 hộ), mật độ dân cư cao ven tuyến đường biển.',
@@ -809,7 +835,7 @@
       },
       {
         ward: 'Hòa Vinh',
-        hamlets: ['Khu phố 1', 'Khu phố 2', 'Khu phố 3', 'Khu phố 4', 'Khu phố 5', 'Khu phố Đông Tác'],
+        hamlets: ['Khu phố 1', 'Khu phố 2', 'Khu phố 3', 'Khu phố 4', 'Khu phố 5', 'Đông Tác'],
         distance: '4 - 7.5 km',
         geography: 'Trung tâm hành chính - chính trị của thị xã Đông Hòa, nằm dọc trục QL1A.',
         population: 'Khoảng 18.500 nhân khẩu (hơn 4.600 hộ), tỷ lệ cán bộ công chức và hộ kinh doanh dịch vụ cao.',
@@ -903,13 +929,12 @@
       learning: [],
       config: {
         adminPin: '7266',
-        // Đã xóa Bình Thiên và Minh Tâm theo đúng yêu cầu
         staff: [
           'Quyền Nguyễn', 'Lượng Võ', 'Ngọc Tân', 'Lưu Nhật',
           'Tiểu Hí', 'Tuyết Nhi', 'Quốc Cường', 'Xuân Toàn',
           'Phúc Huy', 'Duy Nhất'
         ],
-        categories: CATEGORY_COLS.map(c => c.key),
+        categories: DEFAULT_CATEGORY_OBJS.map(c => c.key),
         channels: [
           'Khách Hàng Cũ',
           'Tờ Rơi',
@@ -926,12 +951,53 @@
     let customerDrafts = [createEmptyCustomerDraft()];
     let isAdminUnlocked = sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1';
     let currentOppFilter = 'all';
-    let summarySubTab = 'ward'; // 'ward' | 'category'
+    let summarySubTab = 'ward';
     let expandedWardsSet = new Set();
     let loadedDataWorkbook = null;
     let parsedDataPreviewRows = [];
     let loadedTerritoryWorkbook = null;
     let parsedTerritoryRows = [];
+
+    // ==================== BỘ TÁCH THÔNG MINH KHU PHỐ / THÔN & LỌC TIÊU ĐỀ THỪA ====================
+    function splitAndCleanHamlets(rawInput) {
+      const arr = Array.isArray(rawInput) ? rawInput : [String(rawInput || '')];
+      const result = [];
+      arr.forEach(item => {
+        let str = String(item || '').trim();
+        if (!str) return;
+        // Tách thông minh: theo dấu phẩy, chấm phẩy, xuống dòng, gạch đứng HOẶC số thứ tự dính liền như "1 Bàn Thạch 2 Phú Khê 1 3 Phú Khê 2"
+        const parts = str
+          .split(/[,;|\n]+|\s*(?=\b\d{1,2}[\.\)\-:\s]+(?=[A-ZÀ-Ỹa-zà-ỹ]))/g)
+          .map(s => s
+            // Xóa số thứ tự ở đầu (VD: "1.", "1)", "01 -", "1 Bàn Thạch" -> "Bàn Thạch")
+            .replace(/^\s*\d{1,2}[\.\)\-:\s]+/, '')
+            .trim()
+          )
+          .filter(s => s && !/^(khu phố|thôn|danh sách)$/i.test(s));
+
+        parts.forEach(p => {
+          if (p && !result.includes(p)) result.push(p);
+        });
+      });
+      return result;
+    }
+
+    function isInvalidHeaderWard(wardName) {
+      const w = String(wardName || '').trim().toLowerCase();
+      return !w || ['phường', 'xã', 'phường/xã', 'phường / xã', 'địa điểm', 'địa điểm kh', 'stt', 'tên phường'].includes(w);
+    }
+
+    function cleanTerritoryArray(list) {
+      if (!Array.isArray(list) || list.length === 0) return JSON.parse(JSON.stringify(DEFAULT_9_WARDS));
+      const cleaned = list
+        .filter(t => !isInvalidHeaderWard(t.ward))
+        .map(t => ({
+          ...t,
+          ward: String(t.ward).trim(),
+          hamlets: splitAndCleanHamlets(t.hamlets)
+        }));
+      return cleaned.length > 0 ? cleaned : JSON.parse(JSON.stringify(DEFAULT_9_WARDS));
+    }
 
     // ==================== KHỞI TẠO ỨNG DỤNG ====================
     window.addEventListener('DOMContentLoaded', () => {
@@ -941,7 +1007,7 @@
 
       initCutoffDaySelect();
       loadLocalCache();
-      sanitizeStaffList();
+      sanitizeAppState();
       applyAdminUiState();
       renderAllUI();
 
@@ -953,13 +1019,14 @@
       }
     });
 
-    function sanitizeStaffList() {
+    function sanitizeAppState() {
       if (Array.isArray(appState.config.staff)) {
         appState.config.staff = appState.config.staff.filter(s => !/^(Bình Thiên|Minh Tâm)$/i.test(String(s).trim()));
       }
-      if (!Array.isArray(appState.territory) || appState.territory.length === 0) {
-        appState.territory = JSON.parse(JSON.stringify(DEFAULT_9_WARDS));
+      if (!Array.isArray(appState.config.categories) || appState.config.categories.length === 0) {
+        appState.config.categories = DEFAULT_CATEGORY_OBJS.map(c => c.key);
       }
+      appState.territory = cleanTerritoryArray(appState.territory);
       if (!Array.isArray(appState.opportunities) || appState.opportunities.length === 0) {
         appState.opportunities = JSON.parse(JSON.stringify(DEFAULT_OPPORTUNITIES));
       }
@@ -974,7 +1041,7 @@
         ward: prefillWard,
         hamlet: prefillHamlet,
         categories: [],
-        channels: [] // Hỗ trợ chọn nhiều kênh tiếp cận
+        channels: []
       };
     }
 
@@ -997,7 +1064,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.orders) appState.orders = parsed.orders;
-          if (Array.isArray(parsed.territory) && parsed.territory.length) appState.territory = parsed.territory;
+          if (Array.isArray(parsed.territory) && parsed.territory.length) appState.territory = cleanTerritoryArray(parsed.territory);
           if (Array.isArray(parsed.opportunities) && parsed.opportunities.length) appState.opportunities = parsed.opportunities;
           if (Array.isArray(parsed.learning)) appState.learning = parsed.learning;
           if (parsed.config) appState.config = Object.assign(appState.config, parsed.config);
@@ -1072,12 +1139,14 @@
           minus2: Array.isArray(payload.orders.minus2) ? payload.orders.minus2 : []
         };
       }
-      if (Array.isArray(payload.territory) && payload.territory.length) appState.territory = payload.territory;
+      if (Array.isArray(payload.territory) && payload.territory.length) {
+        appState.territory = cleanTerritoryArray(payload.territory);
+      }
       if (Array.isArray(payload.opportunities) && payload.opportunities.length) appState.opportunities = payload.opportunities;
       if (Array.isArray(payload.learning)) appState.learning = payload.learning;
       if (payload.config) appState.config = Object.assign(appState.config, payload.config);
 
-      sanitizeStaffList();
+      sanitizeAppState();
       saveLocalCache();
       renderAllUI();
     }
@@ -1111,6 +1180,7 @@
         isAdminUnlocked = false;
         sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
         applyAdminUiState();
+        renderAllUI();
         switchTab(1);
         return;
       }
@@ -1132,7 +1202,7 @@
         sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
         applyAdminUiState();
         renderAllUI();
-        Swal.fire({ icon: 'success', title: 'Đã mở khóa Quyền Admin!', timer: 1100, showConfirmButton: false });
+        Swal.fire({ icon: 'success', title: 'Đã mở khóa Toàn Quyền Admin!', timer: 1100, showConfirmButton: false });
       } else {
         Swal.fire({ icon: 'error', title: 'Sai mã PIN Admin!' });
       }
@@ -1173,6 +1243,222 @@
       updateMonthCountBadges();
       populateAdminConfigForm();
       updateAiKnowledgeBadge();
+    }
+
+    // ==================== TRÌNH QUẢN LÝ TOÀN BỘ NÚT BẤM (THÊM / SỬA / XÓA) ====================
+    function getCategoryDisplayList() {
+      const keys = Array.isArray(appState.config.categories) && appState.config.categories.length
+        ? appState.config.categories
+        : DEFAULT_CATEGORY_OBJS.map(c => c.key);
+      return keys.map(k => {
+        const found = DEFAULT_CATEGORY_OBJS.find(d => d.key === k);
+        return found || { key: k, label: k, icon: 'fa-tag' };
+      });
+    }
+
+    async function openFullButtonManagerModal(initialSection = 'wards', preselectedWard = '') {
+      if (!isAdminUnlocked) return;
+      const wards = getActiveWardsList();
+      const targetWard = preselectedWard || (wards[0] ? wards[0].ward : '');
+
+      const buildWardHamletsHtml = (wName) => {
+        const wObj = wards.find(x => x.ward === wName);
+        const hList = wObj ? wObj.hamlets : [];
+        return hList.map((h, i) => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-semibold text-xs border border-sky-300">
+            ${escapeHtml(h)}
+            <button type="button" onclick="adminDeleteHamletBtn('${escapeHtml(wName)}', ${i})" class="text-rose-600 hover:text-rose-800 font-black ml-1" title="Xóa nút Khu phố/Thôn này">×</button>
+          </span>
+        `).join('') || '<span class="text-slate-400 italic">Chưa có khu phố/thôn nào</span>';
+      };
+
+      await Swal.fire({
+        title: 'Quản Lý Toàn Bộ Nút Bấm Trên Web (Admin)',
+        width: 780,
+        html: `
+          <div class="text-left space-y-4 text-xs max-h-[72vh] overflow-y-auto pr-1">
+            <!-- 1. QUẢN LÝ NÚT CHIẾN BINH -->
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-800 uppercase">1. Nút Chiến Binh (${(appState.config.staff || []).length})</span>
+                <button type="button" onclick="adminAddChipItem('staff')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">+ Thêm Chiến binh</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(appState.config.staff || []).map((st, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold border border-slate-300">
+                    ${escapeHtml(st)}
+                    <button type="button" onclick="adminDeleteChipItem('staff', ${idx})" class="text-rose-600 hover:text-rose-800 font-black" title="Xóa nút này">×</button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 2. QUẢN LÝ NÚT PHƯỜNG/XÃ & TỪNG NÚT KHU PHỐ/THÔN -->
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-800 uppercase">2. Nút Phường/Xã (${wards.length}) &amp; Từng Nút Khu Phố / Thôn</span>
+                <button type="button" onclick="adminAddWardFromManager()" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-bold">+ Thêm Phường/Xã</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pb-2 border-b border-slate-300">
+                ${wards.map((w, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold border border-slate-300">
+                    ${escapeHtml(w.ward)}
+                    <button type="button" onclick="adminDeleteWardBtn(${idx})" class="text-rose-600 hover:text-rose-800 font-black" title="Xóa Phường/Xã này">×</button>
+                  </span>
+                `).join('')}
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="font-bold text-slate-700">Chọn Phường để thêm / xóa từng nút Khu phố / Thôn:</label>
+                  <select id="mgrWardSelect" onchange="document.getElementById('mgrHamletChipsBox').innerHTML = window._renderMgrHamlets(this.value)"
+                    class="border border-slate-400 rounded-lg px-2.5 py-1 text-slate-900 font-bold bg-white">
+                    ${wards.map(w => `<option value="${escapeHtml(w.ward)}" ${w.ward === targetWard ? 'selected' : ''}>${escapeHtml(w.ward)}</option>`).join('')}
+                  </select>
+                  <button type="button" onclick="adminAddHamletBtn(document.getElementById('mgrWardSelect').value)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">+ Thêm Khu phố/Thôn</button>
+                </div>
+                <div id="mgrHamletChipsBox" class="flex flex-wrap gap-1.5">
+                  ${buildWardHamletsHtml(targetWard)}
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. QUẢN LÝ NÚT NHÓM HÀNG -->
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-800 uppercase">3. Nút Nhóm Hàng (${getCategoryDisplayList().length})</span>
+                <button type="button" onclick="adminAddChipItem('categories')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">+ Thêm Nhóm hàng</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${getCategoryDisplayList().map((c, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold border border-slate-300">
+                    ${escapeHtml(c.label)}
+                    <button type="button" onclick="adminDeleteChipItem('categories', ${idx})" class="text-rose-600 hover:text-rose-800 font-black" title="Xóa nút này">×</button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 4. QUẢN LÝ NÚT KÊNH TIẾP CẬN -->
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-slate-800 uppercase">4. Nút Kênh Tiếp Cận (${(appState.config.channels || []).length})</span>
+                <button type="button" onclick="adminAddChipItem('channels')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-bold">+ Thêm Kênh</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${(appState.config.channels || []).map((ch, idx) => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-slate-900 font-semibold border border-slate-300">
+                    ${escapeHtml(ch)}
+                    <button type="button" onclick="adminDeleteChipItem('channels', ${idx})" class="text-rose-600 hover:text-rose-800 font-black" title="Xóa nút này">×</button>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `,
+        didOpen: () => {
+          window._renderMgrHamlets = buildWardHamletsHtml;
+        },
+        confirmButtonText: 'Hoàn tất & Đồng bộ',
+        confirmButtonColor: '#f59e0b'
+      });
+    }
+
+    async function adminDeleteChipItem(type, idx) {
+      if (!isAdminUnlocked) return;
+      if (type === 'staff' && appState.config.staff.length > 1) {
+        appState.config.staff.splice(idx, 1);
+      } else if (type === 'categories' && appState.config.categories.length > 1) {
+        appState.config.categories.splice(idx, 1);
+      } else if (type === 'channels' && appState.config.channels.length > 1) {
+        appState.config.channels.splice(idx, 1);
+      }
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
+      openFullButtonManagerModal(type);
+    }
+
+    async function adminAddChipItem(type) {
+      if (!isAdminUnlocked) return;
+      const labels = {
+        staff: 'Nhập tên Chiến binh mới:',
+        categories: 'Nhập tên Nhóm hàng mới:',
+        channels: 'Nhập tên Kênh tiếp cận mới:'
+      };
+      const val = prompt(labels[type] || 'Nhập tên nút mới:');
+      if (!val || !val.trim()) return;
+      const clean = val.trim();
+      if (!appState.config[type].includes(clean)) {
+        appState.config[type].push(clean);
+      }
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
+      openFullButtonManagerModal(type);
+    }
+
+    async function adminDeleteWardBtn(wardIdx) {
+      if (!isAdminUnlocked) return;
+      if (appState.territory.length <= 1) return;
+      appState.territory.splice(wardIdx, 1);
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+      openFullButtonManagerModal('wards');
+    }
+
+    async function adminAddWardFromManager() {
+      if (!isAdminUnlocked) return;
+      const wName = prompt('Nhập tên Phường / Xã mới:');
+      if (!wName || !wName.trim() || isInvalidHeaderWard(wName)) return;
+      const cleanName = wName.trim();
+      if (!appState.territory.some(t => t.ward.toLowerCase() === cleanName.toLowerCase())) {
+        appState.territory.push({
+          ward: cleanName,
+          hamlets: [],
+          distance: '',
+          geography: '',
+          population: '',
+          season: '',
+          hamletTraits: '',
+          opportunity: '',
+          income: '',
+          schoolsMarkets: ''
+        });
+      }
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+      openFullButtonManagerModal('wards', cleanName);
+    }
+
+    async function adminDeleteHamletBtn(wardName, hamletIdx) {
+      if (!isAdminUnlocked) return;
+      const wObj = appState.territory.find(t => t.ward === wardName);
+      if (!wObj || !Array.isArray(wObj.hamlets)) return;
+      wObj.hamlets.splice(hamletIdx, 1);
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+      openFullButtonManagerModal('wards', wardName);
+    }
+
+    async function adminAddHamletBtn(wardName) {
+      if (!isAdminUnlocked || !wardName) return;
+      const hInput = prompt(`Nhập tên Khu phố / Thôn mới cho ${wardName} (có thể nhập nhiều tên cách nhau bằng dấu phẩy):`);
+      if (!hInput || !hInput.trim()) return;
+      const wObj = appState.territory.find(t => t.ward === wardName);
+      if (wObj) {
+        const newItems = splitAndCleanHamlets(hInput);
+        newItems.forEach(item => {
+          if (!wObj.hamlets.includes(item)) wObj.hamlets.push(item);
+        });
+        saveLocalCache();
+        renderAllUI();
+        try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+      }
+      openFullButtonManagerModal('wards', wardName);
     }
 
     // ==================== TAB 1A: SOÁT SỐ NHẬP LIỆU HÔM NAY ====================
@@ -1229,104 +1515,63 @@
       btn.textContent = hidden ? 'Mở rộng' : 'Thu gọn';
     }
 
-    // ==================== ADMIN ĐIỀU CHỈNH NHANH NGAY TẠI TAB 1 ====================
-    async function quickAddStaffPrompt() {
-      if (!isAdminUnlocked) return;
-      const currentStr = (appState.config.staff || []).join(', ');
-      const { value: updated } = await Swal.fire({
-        title: 'Thêm / Bớt Chiến Binh (Tab 1)',
-        input: 'textarea',
-        inputLabel: 'Nhập danh sách tên Chiến binh (cách nhau bằng dấu phẩy):',
-        inputValue: currentStr,
-        showCancelButton: true,
-        confirmButtonText: 'Lưu ngay',
-        cancelButtonText: 'Hủy'
-      });
-      if (updated === undefined) return;
-      const arr = updated.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      if (arr.length === 0) return;
-      appState.config.staff = arr;
-      saveLocalCache();
-      renderAllUI();
-      try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
-      Swal.fire({ icon: 'success', title: 'Đã cập nhật danh sách Chiến binh!', timer: 1200, showConfirmButton: false });
-    }
-
-    async function openTab1QuickAdminEditor() {
-      if (!isAdminUnlocked) return;
-      const { value: formValues } = await Swal.fire({
-        title: 'Quản Lý Nhanh Danh Mục Tại Tab 1',
-        html: `
-          <div class="text-left space-y-3 text-xs">
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">1. Danh sách Chiến binh (cách nhau dấu phẩy):</label>
-              <textarea id="swalStaffList" rows="2" class="w-full border rounded-lg p-2 text-slate-900">${escapeHtml((appState.config.staff || []).join(', '))}</textarea>
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">2. Danh sách Kênh tiếp cận (cách nhau dấu phẩy):</label>
-              <textarea id="swalChannelList" rows="2" class="w-full border rounded-lg p-2 text-slate-900">${escapeHtml((appState.config.channels || []).join(', '))}</textarea>
-            </div>
-            <div>
-              <label class="font-bold text-slate-700 block mb-1">3. Thêm Khu phố/Thôn mới cho Phường:</label>
-              <div class="grid grid-cols-2 gap-2">
-                <select id="swalTargetWard" class="border rounded-lg p-2 text-slate-900">
-                  <option value="">-- Chọn Phường cần thêm --</option>
-                  ${(appState.territory || []).map(t => `<option value="${escapeHtml(t.ward)}">${escapeHtml(t.ward)}</option>`).join('')}
-                </select>
-                <input id="swalNewHamlet" type="text" placeholder="Tên Khu phố / Thôn mới..." class="border rounded-lg p-2 text-slate-900" />
-              </div>
-            </div>
-          </div>
-        `,
-        focusConfirm: false,
-        showCancelButton: true,
-        confirmButtonText: 'Lưu thay đổi',
-        cancelButtonText: 'Đóng',
-        preConfirm: () => ({
-          staff: document.getElementById('swalStaffList').value,
-          channels: document.getElementById('swalChannelList').value,
-          targetWard: document.getElementById('swalTargetWard').value,
-          newHamlet: document.getElementById('swalNewHamlet').value
-        })
-      });
-
-      if (!formValues) return;
-      const newStaff = formValues.staff.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      const newChannels = formValues.channels.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-      if (newStaff.length) appState.config.staff = newStaff;
-      if (newChannels.length) appState.config.channels = newChannels;
-
-      if (formValues.targetWard && formValues.newHamlet.trim()) {
-        const wObj = appState.territory.find(t => t.ward === formValues.targetWard);
-        if (wObj) {
-          const items = formValues.newHamlet.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-          items.forEach(it => { if (!wObj.hamlets.includes(it)) wObj.hamlets.push(it); });
-          try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
-        }
-      }
-
-      saveLocalCache();
-      renderAllUI();
-      try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
-      Swal.fire({ icon: 'success', title: 'Đã lưu điều chỉnh tại Tab 1!', timer: 1300, showConfirmButton: false });
-    }
-
-    // ==================== TAB 1B: PHIẾU NHẬP ĐA KHÁCH HÀNG (PHÂN CẤP PHƯỜNG -> KHU PHỐ, CHỌN NHIỀU KÊNH) ====================
+    // ==================== TAB 1B: PHIẾU NHẬP ĐA KHÁCH HÀNG ====================
     function renderBatchStaffChips() {
       const staffList = appState.config.staff || [];
       if ((!selectedBatchStaff || !staffList.includes(selectedBatchStaff)) && staffList.length > 0) {
         selectedBatchStaff = staffList[0];
       }
       const container = document.getElementById('batchStaffChips');
-      container.innerHTML = staffList.map(st => {
+      container.innerHTML = staffList.map((st, sIdx) => {
         const active = st === selectedBatchStaff;
         return `
-          <button type="button" onclick="selectBatchStaff('${escapeHtml(st)}')"
-            class="px-3 py-2 rounded-xl text-xs text-left truncate transition ${active ? 'chip-btn-selected' : 'chip-btn'}">
-            <i class="fa-solid fa-user-check mr-1.5 ${active ? 'text-amber-300' : 'text-slate-500'}"></i>${escapeHtml(st)}
-          </button>
+          <div class="relative group">
+            <button type="button" onclick="selectBatchStaff('${escapeHtml(st)}')"
+              class="w-full px-3 py-2 rounded-xl text-xs text-left truncate transition ${active ? 'chip-btn-selected' : 'chip-btn'}">
+              <i class="fa-solid fa-user-check mr-1.5 ${active ? 'text-amber-300' : 'text-slate-500'}"></i>${escapeHtml(st)}
+            </button>
+            ${isAdminUnlocked && staffList.length > 1 ? `
+              <button type="button" onclick="quickDeleteInlineButton('staff', ${sIdx})" title="Xóa nút Chiến binh này"
+                class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">
+                ×
+              </button>
+            ` : ''}
+          </div>
         `;
       }).join('');
+    }
+
+    async function quickDeleteInlineButton(type, idx, wardName = '') {
+      if (!isAdminUnlocked) return;
+      if (type === 'staff' && appState.config.staff.length > 1) {
+        appState.config.staff.splice(idx, 1);
+        saveLocalCache();
+        renderAllUI();
+        try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
+      } else if (type === 'ward' && appState.territory.length > 1) {
+        appState.territory.splice(idx, 1);
+        saveLocalCache();
+        renderAllUI();
+        try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+      } else if (type === 'hamlet' && wardName) {
+        const wObj = appState.territory.find(t => t.ward === wardName);
+        if (wObj && Array.isArray(wObj.hamlets)) {
+          wObj.hamlets.splice(idx, 1);
+          saveLocalCache();
+          renderAllUI();
+          try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+        }
+      } else if (type === 'category' && appState.config.categories.length > 1) {
+        appState.config.categories.splice(idx, 1);
+        saveLocalCache();
+        renderAllUI();
+        try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
+      } else if (type === 'channel' && appState.config.channels.length > 1) {
+        appState.config.channels.splice(idx, 1);
+        saveLocalCache();
+        renderAllUI();
+        try { await postToCloud({ action: 'saveConfig', config: appState.config }); } catch (e) {}
+      }
     }
 
     function selectBatchStaff(staffName) {
@@ -1342,12 +1587,10 @@
     }
 
     function getActiveWardsList() {
-      const base = (Array.isArray(appState.territory) && appState.territory.length > 0)
-        ? appState.territory
-        : DEFAULT_9_WARDS;
-      return base.map(t => ({
+      const cleaned = cleanTerritoryArray(appState.territory);
+      return cleaned.map(t => ({
         ward: t.ward,
-        hamlets: Array.isArray(t.hamlets) ? t.hamlets : [],
+        hamlets: splitAndCleanHamlets(t.hamlets),
         distance: t.distance || ''
       }));
     }
@@ -1355,6 +1598,7 @@
     function renderCustomerCards() {
       const wards = getActiveWardsList();
       const channels = appState.config.channels || [];
+      const catList = getCategoryDisplayList();
       const container = document.getElementById('customerCardsContainer');
 
       container.innerHTML = customerDrafts.map((draft, idx) => {
@@ -1368,7 +1612,7 @@
                 <span class="px-3 py-1 rounded-lg ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-sky-400 text-slate-950'} font-black text-xs uppercase">
                   KHÁCH HÀNG #${idx + 1}
                 </span>
-                <span class="text-xs text-slate-400 hidden sm:inline">Chọn Phường/Xã sẽ tự mở danh sách Khu phố/Thôn tương ứng</span>
+                <span class="text-xs text-slate-400 hidden sm:inline">Chọn Phường/Xã sẽ mở từng nút Khu phố/Thôn tương ứng</span>
               </div>
               <div class="flex items-center gap-2">
                 ${idx > 0 ? `
@@ -1401,42 +1645,68 @@
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-amber-400" />
             </div>
 
-            <!-- DÒNG 2: ĐỊA CHỈ KH PHÂN CẤP - BƯỚC 1: CHỌN PHƯỜNG / XÃ -->
+            <!-- DÒNG 2: BƯỚC 1: CHỌN PHƯỜNG / XÃ (ĐÃ BỎ CHỮ "PHƯỜNG" THỪA Ô ĐẦU TIÊN) -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-300 uppercase mb-2">
-                Bước 1: Chọn Phường / Xã (9 Địa Bàn Chính) *
-              </label>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-[11px] font-bold text-slate-300 uppercase">
+                  Bước 1: Chọn Phường / Xã *
+                </label>
+                <button type="button" onclick="openFullButtonManagerModal('wards')" class="admin-only-btn ${isAdminUnlocked ? '' : 'hidden'} text-[11px] font-bold text-sky-400 hover:underline">
+                  + Thêm / Xóa Phường
+                </button>
+              </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                ${wards.map(w => {
+                ${wards.map((w, wIdx) => {
                   const isSel = draft.ward === w.ward;
                   return `
-                    <button type="button" onclick="selectCustomerWard(${idx}, '${escapeHtml(w.ward)}')"
-                      class="p-2.5 rounded-xl text-left transition ${isSel ? 'chip-btn-selected' : 'chip-btn'}">
-                      <div class="text-xs font-bold truncate">${escapeHtml(w.ward)}</div>
-                      <div class="text-[10px] ${isSel ? 'text-amber-200/80' : 'text-slate-400'} mt-0.5">
-                        ${w.hamlets.length} khu phố/thôn
-                      </div>
-                    </button>
+                    <div class="relative">
+                      <button type="button" onclick="selectCustomerWard(${idx}, '${escapeHtml(w.ward)}')"
+                        class="w-full p-2.5 rounded-xl text-left transition ${isSel ? 'chip-btn-selected' : 'chip-btn'}">
+                        <div class="text-xs font-bold truncate">${escapeHtml(w.ward)}</div>
+                        <div class="text-[10px] ${isSel ? 'text-amber-200/80' : 'text-slate-400'} mt-0.5">
+                          ${w.hamlets.length} khu phố/thôn
+                        </div>
+                      </button>
+                      ${isAdminUnlocked && wards.length > 1 ? `
+                        <button type="button" onclick="quickDeleteInlineButton('ward', ${wIdx})" title="Xóa nút Phường này"
+                          class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">
+                          ×
+                        </button>
+                      ` : ''}
+                    </div>
                   `;
                 }).join('')}
               </div>
             </div>
 
-            <!-- DÒNG 3: BƯỚC 2: CHỈ HIỆN KHU PHỐ / THÔN SAU KHI ĐÃ CHỌN PHƯỜNG / XÃ -->
+            <!-- DÒNG 3: BƯỚC 2: TÁCH RIÊNG TỪNG NÚT THEO TỪNG KHU PHỐ / THÔN & ĐÃ XÓA SỐ Ở ĐẦU -->
             ${draft.ward ? `
-              <div class="rounded-xl bg-slate-900/90 border border-sky-400/30 p-3.5 space-y-2.5 animate-fadeIn">
-                <label class="block text-[11px] font-extrabold text-sky-300 uppercase">
-                  <i class="fa-solid fa-location-arrow mr-1"></i> Bước 2: Chọn Khu Phố / Thôn thuộc ${escapeHtml(draft.ward)}
-                </label>
+              <div class="rounded-xl bg-slate-900/90 border border-sky-400/30 p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="block text-[11px] font-extrabold text-sky-300 uppercase">
+                    <i class="fa-solid fa-location-arrow mr-1"></i> Bước 2: Chọn Khu Phố / Thôn thuộc ${escapeHtml(draft.ward)}
+                  </label>
+                  <button type="button" onclick="adminAddHamletBtn('${escapeHtml(draft.ward)}')" class="admin-only-btn ${isAdminUnlocked ? '' : 'hidden'} text-[11px] font-bold text-emerald-400 hover:underline">
+                    + Thêm Khu phố / Thôn
+                  </button>
+                </div>
                 ${hamlets.length > 0 ? `
-                  <div class="flex flex-wrap gap-2">
-                    ${hamlets.map(h => {
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                    ${hamlets.map((h, hIdx) => {
                       const isH = draft.hamlet === h;
                       return `
-                        <button type="button" onclick="selectCustomerHamlet(${idx}, '${escapeHtml(h)}')"
-                          class="px-3 py-1.5 rounded-lg text-xs transition ${isH ? 'chip-btn-blue-selected' : 'chip-btn'}">
-                          ${escapeHtml(h)}
-                        </button>
+                        <div class="relative">
+                          <button type="button" onclick="selectCustomerHamlet(${idx}, '${escapeHtml(h)}')"
+                            class="w-full px-3 py-2 rounded-xl text-xs text-left truncate transition ${isH ? 'chip-btn-blue-selected' : 'chip-btn'}">
+                            <i class="fa-solid fa-map-pin mr-1.5 ${isH ? 'text-sky-300' : 'text-slate-500'}"></i>${escapeHtml(h)}
+                          </button>
+                          ${isAdminUnlocked ? `
+                            <button type="button" onclick="quickDeleteInlineButton('hamlet', ${hIdx}, '${escapeHtml(draft.ward)}')" title="Xóa nút Khu phố/Thôn này"
+                              class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">
+                              ×
+                            </button>
+                          ` : ''}
+                        </div>
                       `;
                     }).join('')}
                   </div>
@@ -1448,24 +1718,37 @@
               </div>
             ` : `
               <div class="rounded-xl bg-slate-900/50 border border-dashed border-slate-800 px-3.5 py-2.5 text-[11px] text-slate-400">
-                <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Vui lòng chọn Phường/Xã ở trên để hiển thị danh sách Khu phố/Thôn tương ứng.
+                <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Vui lòng chọn Phường/Xã ở trên để hiển thị từng nút Khu phố/Thôn tương ứng.
               </div>
             `}
 
-            <!-- DÒNG 4: NHÓM HÀNG ĐÃ MUA (CHỌN NHIỀU NHÓM) -->
+            <!-- DÒNG 4: NHÓM HÀNG ĐÃ MUA -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-300 uppercase mb-2">
-                Nhóm Hàng Đã Mua (Chạm chọn 1 hoặc nhiều nhóm) *
-              </label>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-[11px] font-bold text-slate-300 uppercase">
+                  Nhóm Hàng Đã Mua (Chạm chọn 1 hoặc nhiều nhóm) *
+                </label>
+                <button type="button" onclick="openFullButtonManagerModal('categories')" class="admin-only-btn ${isAdminUnlocked ? '' : 'hidden'} text-[11px] font-bold text-emerald-400 hover:underline">
+                  + Thêm / Xóa Nhóm hàng
+                </button>
+              </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-                ${CATEGORY_COLS.map(cat => {
+                ${catList.map((cat, cIdx) => {
                   const isCat = draft.categories.includes(cat.key);
                   return `
-                    <button type="button" onclick="toggleCustomerCategory(${idx}, '${escapeHtml(cat.key)}')"
-                      class="px-3 py-2.5 rounded-xl text-xs flex items-center gap-2 transition ${isCat ? 'chip-btn-emerald-selected' : 'chip-btn'}">
-                      <i class="fa-solid ${cat.icon} ${isCat ? 'text-emerald-300' : 'text-slate-400'}"></i>
-                      <span class="truncate">${escapeHtml(cat.label)}</span>
-                    </button>
+                    <div class="relative">
+                      <button type="button" onclick="toggleCustomerCategory(${idx}, '${escapeHtml(cat.key)}')"
+                        class="w-full px-3 py-2.5 rounded-xl text-xs flex items-center gap-2 transition ${isCat ? 'chip-btn-emerald-selected' : 'chip-btn'}">
+                        <i class="fa-solid ${cat.icon} ${isCat ? 'text-emerald-300' : 'text-slate-400'}"></i>
+                        <span class="truncate">${escapeHtml(cat.label)}</span>
+                      </button>
+                      ${isAdminUnlocked && catList.length > 1 ? `
+                        <button type="button" onclick="quickDeleteInlineButton('category', ${cIdx})" title="Xóa nút Nhóm hàng này"
+                          class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">
+                          ×
+                        </button>
+                      ` : ''}
+                    </div>
                   `;
                 }).join('')}
               </div>
@@ -1473,17 +1756,30 @@
 
             <!-- DÒNG 5: KÊNH TIẾP CẬN KHÁCH HÀNG (CHỌN ĐƯỢC NHIỀU KÊNH) -->
             <div>
-              <label class="block text-[11px] font-bold text-slate-300 uppercase mb-2">
-                Kênh Tiếp Cận Khách Hàng (Chạm chọn 1 hoặc nhiều kênh) *
-              </label>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-[11px] font-bold text-slate-300 uppercase">
+                  Kênh Tiếp Cận Khách Hàng (Chạm chọn 1 hoặc nhiều kênh) *
+                </label>
+                <button type="button" onclick="openFullButtonManagerModal('channels')" class="admin-only-btn ${isAdminUnlocked ? '' : 'hidden'} text-[11px] font-bold text-purple-400 hover:underline">
+                  + Thêm / Xóa Kênh
+                </button>
+              </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                ${channels.map(ch => {
+                ${channels.map((ch, chIdx) => {
                   const isCh = (draft.channels || []).includes(ch);
                   return `
-                    <button type="button" onclick="toggleCustomerChannel(${idx}, '${escapeHtml(ch)}')"
-                      class="px-3 py-2 rounded-xl text-xs text-left truncate transition ${isCh ? 'chip-btn-selected' : 'chip-btn'}">
-                      <i class="fa-solid ${isCh ? 'fa-square-check text-amber-300' : 'fa-regular fa-square text-slate-500'} mr-1.5"></i>${escapeHtml(ch)}
-                    </button>
+                    <div class="relative">
+                      <button type="button" onclick="toggleCustomerChannel(${idx}, '${escapeHtml(ch)}')"
+                        class="w-full px-3 py-2 rounded-xl text-xs text-left truncate transition ${isCh ? 'chip-btn-selected' : 'chip-btn'}">
+                        <i class="fa-solid ${isCh ? 'fa-square-check text-amber-300' : 'fa-regular fa-square text-slate-500'} mr-1.5"></i>${escapeHtml(ch)}
+                      </button>
+                      ${isAdminUnlocked && channels.length > 1 ? `
+                        <button type="button" onclick="quickDeleteInlineButton('channel', ${chIdx})" title="Xóa nút Kênh này"
+                          class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">
+                          ×
+                        </button>
+                      ` : ''}
+                    </div>
                   `;
                 }).join('')}
               </div>
@@ -1683,20 +1979,19 @@
       const curOrders = (appState.orders.current || []).filter(o => Number(o.day || 1) <= cutoffDay);
       const prevOrders = (appState.orders[compKey] || []).filter(o => Number(o.day || 1) <= cutoffDay);
 
-      // Chỉ lấy đúng 9 Phường/Xã chính
-      const nineWards = getActiveWardsList().slice(0, 9);
+      const wardsList = getActiveWardsList();
+      const catList = getCategoryDisplayList();
       const totalCur = curOrders.length;
       const totalPrev = prevOrders.length;
 
       const wardTable = document.getElementById('wardSummaryTable');
 
       if (summarySubTab === 'ward') {
-        // TAB NHỎ 1: THEO ĐỊA PHƯƠNG (GỌN NHƯ ẢNH + NÚT BUNG CHI TIẾT TỪNG KHU PHỐ/THÔN)
         let head = `
           <thead>
             <tr class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-[11px] uppercase">
               <th class="py-2.5 px-2.5 border border-slate-700/40 sticky-col-1 bg-amber-400">STT</th>
-              <th class="py-2.5 px-3 border border-slate-700/40 text-left sticky-col-2 bg-amber-400">ĐỊA ĐIỂM KH (9 PHƯỜNG/XÃ)</th>
+              <th class="py-2.5 px-3 border border-slate-700/40 text-left sticky-col-2 bg-amber-400">ĐỊA ĐIỂM KH</th>
               <th class="py-2.5 px-3 border border-slate-700/40">SL THÁNG TRƯỚC</th>
               <th class="py-2.5 px-3 border border-slate-700/40">TỶ LỆ %</th>
               <th class="py-2.5 px-3 border border-slate-700/40">SL THÁNG NÀY</th>
@@ -1708,7 +2003,7 @@
         `;
 
         let body = `<tbody class="divide-y divide-slate-800 bg-[#0d1526]">`;
-        nineWards.forEach((wObj, idx) => {
+        wardsList.forEach((wObj, idx) => {
           const ward = wObj.ward;
           const wCur = curOrders.filter(o => o.ward === ward);
           const wPrev = prevOrders.filter(o => o.ward === ward);
@@ -1749,7 +2044,6 @@
             </tr>
           `;
 
-          // BUNG CHI TIẾT TỪNG KHU PHỐ / THÔN KHI BẤM NÚT
           if (isExpanded) {
             const hamletNames = new Set(wObj.hamlets || []);
             wCur.forEach(o => { if (o.hamlet) hamletNames.add(o.hamlet); });
@@ -1781,7 +2075,7 @@
         body += `
           <tr class="bg-amber-400/20 text-amber-200 font-black uppercase">
             <td class="py-2.5 px-2.5 text-center border border-slate-700 sticky-col-1 bg-[#1e2536]">∑</td>
-            <td class="py-2.5 px-3 border border-slate-700 sticky-col-2 bg-[#1e2536]">TỔNG CỘNG 9 PHƯỜNG/XÃ</td>
+            <td class="py-2.5 px-3 border border-slate-700 sticky-col-2 bg-[#1e2536]">TỔNG CỘNG</td>
             <td class="py-2.5 px-3 text-center border border-slate-700">${totalPrev}</td>
             <td class="py-2.5 px-3 text-center border border-slate-700">100%</td>
             <td class="py-2.5 px-3 text-center border border-slate-700 text-amber-300">${totalCur}</td>
@@ -1793,26 +2087,25 @@
         wardTable.innerHTML = head + body;
 
       } else {
-        // TAB NHỎ 2: THEO NHÓM HÀNG (MA TRẬN 9 PHƯỜNG XÃ x 9 NHÓM HÀNG)
         let head = `
           <thead>
             <tr class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-[11px] uppercase">
               <th class="py-2.5 px-2.5 border border-slate-700/40 sticky-col-1 bg-amber-400">STT</th>
-              <th class="py-2.5 px-3 border border-slate-700/40 text-left sticky-col-2 bg-amber-400">ĐỊA ĐIỂM KH (9 PHƯỜNG/XÃ)</th>
-              ${CATEGORY_COLS.map(c => `<th class="py-2.5 px-2.5 border border-slate-700/40">${escapeHtml(c.label)}</th>`).join('')}
+              <th class="py-2.5 px-3 border border-slate-700/40 text-left sticky-col-2 bg-amber-400">ĐỊA ĐIỂM KH</th>
+              ${catList.map(c => `<th class="py-2.5 px-2.5 border border-slate-700/40">${escapeHtml(c.label)}</th>`).join('')}
               <th class="py-2.5 px-2.5 border border-slate-700/40 bg-amber-300">TỔNG NHÓM</th>
             </tr>
           </thead>
         `;
         const colSums = {};
-        CATEGORY_COLS.forEach(c => { colSums[c.key] = 0; });
+        catList.forEach(c => { colSums[c.key] = 0; });
         let grandTotal = 0;
 
         let body = `<tbody class="divide-y divide-slate-800 bg-[#0d1526]">`;
-        nineWards.forEach((wObj, idx) => {
+        wardsList.forEach((wObj, idx) => {
           const wCur = curOrders.filter(o => o.ward === wObj.ward);
           let rowSum = 0;
-          const cells = CATEGORY_COLS.map(c => {
+          const cells = catList.map(c => {
             let cnt = 0;
             wCur.forEach(o => {
               getOrderCategoryBuckets(o).forEach(b => { if (b === c.key) cnt++; });
@@ -1837,14 +2130,13 @@
           <tr class="bg-amber-400/20 text-amber-200 font-black uppercase">
             <td class="py-2.5 px-2.5 text-center border border-slate-700 sticky-col-1 bg-[#1e2536]">∑</td>
             <td class="py-2.5 px-3 border border-slate-700 sticky-col-2 bg-[#1e2536]">TỔNG CỘNG NHÓM HÀNG</td>
-            ${CATEGORY_COLS.map(c => `<td class="py-2.5 px-2.5 text-center border border-slate-700">${colSums[c.key]}</td>`).join('')}
+            ${catList.map(c => `<td class="py-2.5 px-2.5 text-center border border-slate-700">${colSums[c.key]}</td>`).join('')}
             <td class="py-2.5 px-2.5 text-center border border-slate-700 text-amber-300">${grandTotal}</td>
           </tr>
         </tbody>`;
         wardTable.innerHTML = head + body;
       }
 
-      // BẢNG 2: GIỮ NGUYÊN TỔNG KẾT ĐIỂM ĐẾN & DỰ PHÓNG THEO CHIẾN BINH
       const staffList = appState.config.staff || [];
       const staffTable = document.getElementById('staffSummaryTable');
       let t2Head = `
@@ -1855,13 +2147,13 @@
             <th class="py-2.5 px-2.5 border border-slate-700/50">SL CẬP NHẬT</th>
             <th class="py-2.5 px-2.5 border border-slate-700/50">TỶ TRỌNG %</th>
             <th class="py-2.5 px-2.5 border border-slate-700/50">DỰ PHÓNG THÁNG</th>
-            ${CATEGORY_COLS.map(c => `<th class="py-2.5 px-2.5 border border-slate-700/50">${escapeHtml(c.label)}</th>`).join('')}
+            ${catList.map(c => `<th class="py-2.5 px-2.5 border border-slate-700/50">${escapeHtml(c.label)}</th>`).join('')}
           </tr>
         </thead>
       `;
 
       const sumCatStaff = {};
-      CATEGORY_COLS.forEach(c => { sumCatStaff[c.key] = 0; });
+      catList.forEach(c => { sumCatStaff[c.key] = 0; });
 
       let t2Body = `<tbody class="divide-y divide-slate-800 bg-[#0d1526]">`;
       staffList.forEach((st, idx) => {
@@ -1870,7 +2162,7 @@
         const pct = totalCur > 0 ? ((cnt / totalCur) * 100).toFixed(1) : '0.0';
         const proj = Math.round(cnt * projFactor);
 
-        const catCells = CATEGORY_COLS.map(c => {
+        const catCells = catList.map(c => {
           let cVal = 0;
           sOrders.forEach(o => {
             getOrderCategoryBuckets(o).forEach(b => { if (b === c.key) cVal++; });
@@ -1898,7 +2190,7 @@
           <td class="py-2.5 px-2.5 text-center border border-slate-700 text-amber-300">${totalCur}</td>
           <td class="py-2.5 px-2.5 text-center border border-slate-700">100%</td>
           <td class="py-2.5 px-2.5 text-center border border-slate-700 text-emerald-300">${Math.round(totalCur * projFactor)}</td>
-          ${CATEGORY_COLS.map(c => `<td class="py-2.5 px-2.5 text-center border border-slate-700">${sumCatStaff[c.key]}</td>`).join('')}
+          ${catList.map(c => `<td class="py-2.5 px-2.5 text-center border border-slate-700">${sumCatStaff[c.key]}</td>`).join('')}
         </tr>
       </tbody>`;
       staffTable.innerHTML = t2Head + t2Body;
@@ -1913,11 +2205,11 @@
       XLSX.writeFile(wb, `TongKet_DuPhong_7266_${toIsoDate(new Date())}.xlsx`);
     }
 
-    // ==================== TAB 2: THÔNG TIN PHƯỜNG (AI VÀNG + CÂY BÚT SỬA TAY) ====================
+    // ==================== TAB 2: THÔNG TIN PHƯỜNG (TOÀN QUYỀN ADMIN + AI VÀNG) ====================
     function renderTerritoryCards() {
       const container = document.getElementById('territoryCardsContainer');
       const kw = (document.getElementById('wardSearchInput').value || '').trim().toLowerCase();
-      let list = appState.territory || [];
+      let list = cleanTerritoryArray(appState.territory);
 
       if (kw) {
         list = list.filter(t =>
@@ -1926,7 +2218,7 @@
         );
       }
 
-      container.innerHTML = list.map((t, idx) => `
+      container.innerHTML = list.map(t => `
         <div class="rounded-2xl bg-[#0e172a] border border-slate-800 hover:border-amber-400/40 p-5 space-y-3.5 transition shadow-lg">
           <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
             <div>
@@ -1943,7 +2235,7 @@
               </div>
             </div>
 
-            <!-- NÚT AI LOGO MÀU VÀNG & NÚT CÂY BÚT CHO ADMIN -->
+            <!-- NÚT AI MÀU VÀNG + NÚT CÂY BÚT SỬA + NÚT XÓA CHO ADMIN -->
             <div class="admin-only-btn ${isAdminUnlocked ? '' : 'hidden'} flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="aiEnrichSingleWard('${escapeHtml(t.ward)}')" title="AI tự động bổ sung thông tin còn thiếu"
                 class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 hover:brightness-110 text-slate-950 flex items-center justify-center shadow shadow-amber-500/30 transition">
@@ -1952,6 +2244,10 @@
               <button type="button" onclick="editWardModal('${escapeHtml(t.ward)}')" title="Sửa tay thông tin phường"
                 class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 flex items-center justify-center transition">
                 <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button type="button" onclick="deleteWardCard('${escapeHtml(t.ward)}')" title="Xóa Phường/Xã này"
+                class="w-8 h-8 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 flex items-center justify-center transition">
+                <i class="fa-solid fa-trash text-xs"></i>
               </button>
             </div>
           </div>
@@ -1985,10 +2281,51 @@
       `).join('');
     }
 
+    async function addNewWardModal() {
+      if (!isAdminUnlocked) return;
+      const { value: wName } = await Swal.fire({
+        title: 'Thêm Phường / Xã Mới',
+        input: 'text',
+        inputLabel: 'Nhập tên Phường / Xã (VD: Hòa Hiệp Trung):',
+        showCancelButton: true,
+        confirmButtonText: 'Tạo & Mở form nhập chi tiết',
+        cancelButtonText: 'Hủy'
+      });
+      if (!wName || !wName.trim() || isInvalidHeaderWard(wName)) return;
+      const clean = wName.trim();
+      if (!appState.territory.some(t => t.ward.toLowerCase() === clean.toLowerCase())) {
+        appState.territory.push({
+          ward: clean, hamlets: [], distance: '', geography: '', population: '',
+          season: '', hamletTraits: '', opportunity: '', income: '', schoolsMarkets: ''
+        });
+        saveLocalCache();
+        renderAllUI();
+      }
+      editWardModal(clean);
+    }
+
+    async function deleteWardCard(wardName) {
+      if (!isAdminUnlocked) return;
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: `Xóa "${wardName}"?`,
+        text: 'Phường/Xã này sẽ bị xóa khỏi cả Tab 1 và Tab 2.',
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        confirmButtonText: 'Xóa ngay',
+        cancelButtonText: 'Hủy'
+      });
+      if (!res.isConfirmed) return;
+      appState.territory = appState.territory.filter(t => t.ward !== wardName);
+      saveLocalCache();
+      renderAllUI();
+      try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
+    }
+
     async function aiEnrichSingleWard(wardName) {
       if (!isAdminUnlocked) return;
       const target = appState.territory.find(t => t.ward === wardName);
-      const ref = DEFAULT_9_WARDS.find(t => t.ward === wardName);
+      const ref = DEFAULT_9_WARDS.find(t => t.ward.toLowerCase() === wardName.toLowerCase());
       if (!target) return;
 
       const fields = ['distance', 'geography', 'population', 'season', 'hamletTraits', 'opportunity', 'income', 'schoolsMarkets'];
@@ -1998,11 +2335,13 @@
           if (ref && ref[f]) {
             target[f] = ref[f];
             filledCount++;
+          } else {
+            target[f] = `Khu vực thuộc địa bàn phục vụ của ĐMX 7266 (${wardName}), thuận tiện giao lắp tận nhà và chăm sóc khách hàng định kỳ.`;
+            filledCount++;
           }
         }
       });
 
-      // Bổ sung thêm phân tích dữ liệu bán hàng thực tế của Phường này
       const wardOrders = (appState.orders.current || []).filter(o => o.ward === wardName);
       if (wardOrders.length > 0) {
         const catCounts = {};
@@ -2021,8 +2360,8 @@
       Swal.fire({
         icon: 'success',
         title: `AI đã cập nhật ${wardName}!`,
-        text: filledCount > 0 ? `Đã tự động bổ sung ${filledCount} trường thông tin mới nhất và lưu cho toàn bộ nhân viên xem.` : 'Thông tin phường đã đầy đủ và được tối ưu theo số liệu mới nhất.',
-        timer: 1800,
+        text: `Đã tự động bổ sung thông tin mới nhất và lưu cho toàn bộ nhân viên xem.`,
+        timer: 1600,
         showConfirmButton: false
       });
     }
@@ -2030,17 +2369,19 @@
     async function aiEnrichAllWards() {
       if (!isAdminUnlocked) return;
       appState.territory.forEach(target => {
-        const ref = DEFAULT_9_WARDS.find(t => t.ward === target.ward);
-        if (ref) {
-          ['distance', 'geography', 'population', 'season', 'hamletTraits', 'opportunity', 'income', 'schoolsMarkets'].forEach(f => {
-            if (!target[f] || target[f].trim().length < 5) target[f] = ref[f];
-          });
-        }
+        const ref = DEFAULT_9_WARDS.find(t => t.ward.toLowerCase() === target.ward.toLowerCase());
+        ['distance', 'geography', 'population', 'season', 'hamletTraits', 'opportunity', 'income', 'schoolsMarkets'].forEach(f => {
+          if (!target[f] || target[f].trim().length < 5) {
+            target[f] = (ref && ref[f])
+              ? ref[f]
+              : `Địa bàn ${target.ward} thuộc tuyến phục vụ trọng điểm của ĐMX 7266, phù hợp đẩy mạnh tư vấn trả góp và chăm sóc khách hàng cũ.`;
+          }
+        });
       });
       saveLocalCache();
       renderTerritoryCards();
       try { await postToCloud({ action: 'saveTerritory', territory: appState.territory }); } catch (e) {}
-      Swal.fire({ icon: 'success', title: 'AI đã bổ sung hoàn chỉnh 9 Phường/Xã!', timer: 1500, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'AI đã bổ sung hoàn chỉnh tất cả Phường/Xã!', timer: 1500, showConfirmButton: false });
     }
 
     async function editWardModal(wardName) {
@@ -2054,7 +2395,11 @@
         html: `
           <div class="text-left space-y-2.5 text-xs max-h-[65vh] overflow-y-auto pr-1">
             <div>
-              <label class="font-bold text-slate-700">Danh sách Khu phố / Thôn (cách nhau dấu phẩy):</label>
+              <label class="font-bold text-slate-700">Tên Phường / Xã:</label>
+              <input id="edWardName" class="w-full border rounded p-2 text-slate-900 font-bold" value="${escapeHtml(t.ward)}" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-700">Danh sách Khu phố / Thôn (cách nhau dấu phẩy - tự động tạo từng nút riêng):</label>
               <input id="edHamlets" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml((t.hamlets || []).join(', '))}" />
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -2097,7 +2442,8 @@
         confirmButtonText: 'Lưu thay đổi',
         cancelButtonText: 'Hủy',
         preConfirm: () => ({
-          hamlets: document.getElementById('edHamlets').value.split(/[,;]+/).map(s => s.trim()).filter(Boolean),
+          ward: document.getElementById('edWardName').value.trim() || t.ward,
+          hamlets: splitAndCleanHamlets(document.getElementById('edHamlets').value),
           distance: document.getElementById('edDist').value.trim(),
           population: document.getElementById('edPop').value.trim(),
           geography: document.getElementById('edGeo').value.trim(),
@@ -2117,7 +2463,7 @@
       Swal.fire({ icon: 'success', title: 'Đã lưu thông tin Phường!', timer: 1300, showConfirmButton: false });
     }
 
-    // ==================== TAB 3: CƠ HỘI THÁNG (AI VÀNG + CÂY BÚT SỬA TAY) ====================
+    // ==================== TAB 3: CƠ HỘI THÁNG (TOÀN QUYỀN ADMIN + AI ĐỀ XUẤT) ====================
     function renderOpportunityCards() {
       const filters = [
         { key: 'all', label: 'Tất cả 12 tháng' },
@@ -2157,6 +2503,10 @@
                 class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-400/30 flex items-center justify-center">
                 <i class="fa-solid fa-pen text-[11px]"></i>
               </button>
+              <button type="button" onclick="deleteOpportunityCard('${escapeHtml(o.id)}')" title="Xóa cơ hội này"
+                class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 flex items-center justify-center">
+                <i class="fa-solid fa-trash text-[11px]"></i>
+              </button>
             </div>
           </div>
           <h3 class="text-sm sm:text-base font-extrabold text-amber-300 leading-snug">${escapeHtml(o.title)}</h3>
@@ -2174,6 +2524,14 @@
       renderOpportunityCards();
     }
 
+    async function deleteOpportunityCard(id) {
+      if (!isAdminUnlocked) return;
+      appState.opportunities = appState.opportunities.filter(o => o.id !== id);
+      saveLocalCache();
+      renderOpportunityCards();
+      try { await postToCloud({ action: 'saveOpportunities', opportunities: appState.opportunities }); } catch (e) {}
+    }
+
     async function aiEnrichSingleOpportunity(id) {
       if (!isAdminUnlocked) return;
       const item = appState.opportunities.find(o => o.id === id);
@@ -2189,21 +2547,19 @@
 
     async function aiEnrichOpportunities() {
       if (!isAdminUnlocked) return;
-      const exists = appState.opportunities.some(o => o.id === 'opp-ai-extra');
-      if (!exists) {
-        appState.opportunities.unshift({
-          id: 'opp-ai-extra',
-          group: 'periodic',
-          badge: 'AI Đề Xuất • Khai Thác Khách Hàng Cũ & Hộ Xây Mới',
-          title: 'Chiến Dịch Chăm Sóc Khách Hàng Cũ Đã Mua Trên 12 Tháng & Nhà Mới Hoàn Thiện',
-          categories: 'Máy lọc nước RO, Máy lạnh Inverter, Máy giặt sấy, Gia dụng nhà bếp',
-          opportunity: 'Rà soát danh sách khách hàng cũ đã mua Tivi/Tủ lạnh tại Hòa Hiệp Trung, Hòa Hiệp Nam, Hòa Vinh để chào nâng cấp thêm Máy lạnh hoặc Máy lọc nước RO với ưu đãi khách thân thiết.'
-        });
-      }
+      const newAiItem = {
+        id: 'opp-ai-' + Date.now(),
+        group: 'periodic',
+        badge: 'AI Đề Xuất • Khai Thác Khách Hàng Cũ & Hộ Xây Mới',
+        title: 'Chiến Dịch Chăm Sóc Khách Hàng Cũ Đã Mua Trên 12 Tháng & Nhà Mới Hoàn Thiện',
+        categories: 'Máy lọc nước RO, Máy lạnh Inverter, Máy giặt sấy, Gia dụng nhà bếp',
+        opportunity: 'Rà soát danh sách khách hàng cũ đã mua Tivi/Tủ lạnh tại Hòa Hiệp Trung, Hòa Hiệp Nam, Hòa Vinh để chào nâng cấp thêm Máy lạnh hoặc Máy lọc nước RO với ưu đãi khách thân thiết.'
+      };
+      appState.opportunities.unshift(newAiItem);
       saveLocalCache();
       renderOpportunityCards();
       try { await postToCloud({ action: 'saveOpportunities', opportunities: appState.opportunities }); } catch (e) {}
-      Swal.fire({ icon: 'success', title: 'AI đã bổ sung Cơ hội mới & lưu cho nhân viên!', timer: 1400, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'AI đã đề xuất thêm Cơ hội mới & lưu cho nhân viên!', timer: 1400, showConfirmButton: false });
     }
 
     async function editOpportunityModal(id) {
@@ -2267,7 +2623,7 @@
       Swal.fire({ icon: 'success', title: 'Đã lưu Cơ hội tháng!', timer: 1200, showConfirmButton: false });
     }
 
-    // ==================== TAB 4: KHO HỌC HỎI (THÊM BỚT NGUỒN, UPLOAD EXCEL/PPT/WORD/LINK DRIVE) ====================
+    // ==================== TAB 4: KHO HỌC HỎI ====================
     function renderLearningSourcesSelect() {
       const sel = document.getElementById('learnSourceSelect');
       if (!sel) return;
@@ -2340,7 +2696,6 @@
               metrics = `${rows.length} dòng Excel • ${file.name}`;
             }
           } else {
-            // File PowerPoint (.pptx/.ppt) hoặc Word (.docx/.doc)
             const docType = ['pptx', 'ppt'].includes(ext) ? 'Bài trình bày PowerPoint' : 'Tài liệu Word';
             contentLines.push(`Đã nạp ${docType}: ${file.name} (${(file.size / 1024).toFixed(0)} KB).`);
             metrics = `${docType} • ${file.name}`;
@@ -2425,7 +2780,7 @@
       }
     }
 
-    // ==================== TAB 5: NẠP FILE T-1/-2 (GIỮ NGUYÊN) ====================
+    // ==================== TAB 5: NẠP FILE T-1/-2 ====================
     function updateMonthCountBadges() {
       document.getElementById('cntCurrentBadge').textContent = (appState.orders.current || []).length;
       document.getElementById('cntMinus1Badge').textContent = (appState.orders.minus1 || []).length;
@@ -2589,7 +2944,8 @@
       if (!badge) return;
       const curCnt = (appState.orders.current || []).length;
       const learnCnt = (appState.learning || []).length;
-      badge.textContent = `Đã nạp: ${curCnt} đơn tháng này • 9 Phường/Xã • ${learnCnt} tài liệu học hỏi`;
+      const wardCnt = getActiveWardsList().length;
+      badge.textContent = `Đã nạp: ${curCnt} đơn tháng này • ${wardCnt} Phường/Xã • ${learnCnt} tài liệu học hỏi`;
     }
 
     function setAiPromptPreset(text) {
@@ -2602,34 +2958,31 @@
       const prevOrders = appState.orders.minus1 || [];
       const learnings = appState.learning || [];
       const staffList = appState.config.staff || [];
+      const wardsList = getActiveWardsList();
 
-      // Phân tích thực tế 9 Phường/Xã
-      const wardStats = DEFAULT_9_WARDS.map(w => {
+      const wardStats = wardsList.map(w => {
         const c = curOrders.filter(o => o.ward === w.ward).length;
         const p = prevOrders.filter(o => o.ward === w.ward).length;
-        return { ward: w.ward, cur: c, prev: p, diff: c - p, traits: w.hamletTraits, opp: w.opportunity };
+        return { ward: w.ward, cur: c, prev: p, diff: c - p };
       });
       const weakWards = [...wardStats].sort((a, b) => a.diff - b.diff).slice(0, 3);
       const strongWards = [...wardStats].sort((a, b) => b.cur - a.cur).slice(0, 3);
 
-      // Phân tích ngành hàng
       const catCounts = {};
       curOrders.forEach(o => getOrderCategoryBuckets(o).forEach(b => { catCounts[b] = (catCounts[b] || 0) + 1; }));
       const topCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
 
-      // Tổng hợp bài học từ kho học hỏi
       const learnInsights = learnings.slice(0, 4).map((l, i) => `${i + 1}. [${l.source}] ${l.title}: ${l.content.replace(/\n+/g, ' ')}`);
 
-      // Xuất bản văn bản SẠCH TUYỆT ĐỐI (không markdown **, ##, không ký tự rác) để copy thẳng ra LINE
       const todayStr = toVnDate(new Date());
       const lines = [
         `KE HOACH HANH DONG THUC CHIEN DMX 7266 (${todayStr})`,
-        question ? `Muc tieu trong tam: ${question}` : `Muc tieu trong tam: Tang toc thi phan 9 Phuong/Xa & but pha doanh so thang`,
+        question ? `Muc tieu trong tam: ${question}` : `Muc tieu trong tam: Tang toc thi phan dia ban & but pha doanh so thang`,
         ``,
         `I. PHAN TICH DU LIEU THUC TE & TRI THUC DA HOC`,
         `- Quy mo du lieu hien tai: ${curOrders.length} khach hang thang nay (so voi ${prevOrders.length} khach thang truoc).`,
-        `- Top dia ban dan dau: ${strongWards.map(w => `${w.ward} (${w.cur} KH)`).join(', ')}.`,
-        `- Dia ban can tap trung keo so ngay: ${weakWards.map(w => `${w.ward} (${w.cur} KH, chenh ${w.diff >= 0 ? '+' + w.diff : w.diff})`).join(', ')}.`,
+        strongWards.length ? `- Top dia ban dan dau: ${strongWards.map(w => `${w.ward} (${w.cur} KH)`).join(', ')}.` : '',
+        weakWards.length ? `- Dia ban can tap trung keo so ngay: ${weakWards.map(w => `${w.ward} (${w.cur} KH, chenh ${w.diff >= 0 ? '+' + w.diff : w.diff})`).join(', ')}.` : '',
         topCats.length ? `- Nhom hang chu luc dang hut khach: ${topCats.map(c => `${c[0]} (${c[1]} luot)`).join(', ')}.` : `- Nhom hang can day manh: ICT, May lanh, Tu lanh, Gia dung lap dat.`,
         learnInsights.length ? `- Kinh nghiem rut ra tu kho hoc hoi (${learnings.length} tai lieu):` : `- Kinh nghiem ap dung: Ket hop cham soc khach cu + phuon to roi dung diem nong KCN & cho lon.`,
         ...learnInsights,
@@ -2643,12 +2996,12 @@
         ``,
         `III. PHAN CONG NHIEM VU CHI TIET DOI NGU CHIEN BINH (${staffList.length} NHAN SU)`,
         ...staffList.map((st, idx) => {
-          const assignedWard = DEFAULT_9_WARDS[idx % DEFAULT_9_WARDS.length].ward;
-          return `${idx + 1}. ${st}: Phu trach dia ban ${assignedWard} - Muc tieu toi thieu 2-3 KH/ngay + cap nhat day du Kênh tiep can len he thong 7266.`;
+          const assignedWard = wardsList.length ? wardsList[idx % wardsList.length].ward : 'Hoa Hiep Trung';
+          return `${idx + 1}. ${st}: Phu trach dia ban ${assignedWard} - Muc tieu toi thieu 2-3 KH/ngay + cap nhat day du Kenh tiep can len he thong 7266.`;
         }),
         ``,
         `Anh em quyet tam bam sat dia ban, cap nhat data ngay sau khi chot don de cung ve dich xuat sac!`
-      ];
+      ].filter(Boolean);
 
       document.getElementById('aiCleanLineOutput').value = lines.join('\n');
       Swal.fire({
@@ -2720,7 +3073,7 @@
         const hamletsStr = getVal(/khu phố|thôn/i, 1);
         return {
           ward,
-          hamlets: hamletsStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean),
+          hamlets: splitAndCleanHamlets(hamletsStr),
           distance: getVal(/khoảng cách|km/i, 2),
           geography: getVal(/địa lý/i, 3),
           population: getVal(/dân cư|dân số/i, 4),
@@ -2730,10 +3083,10 @@
           income: getVal(/thu nhập/i, 8),
           schoolsMarkets: getVal(/trường|chợ/i, 9)
         };
-      }).filter(t => t.ward);
+      }).filter(t => !isInvalidHeaderWard(t.ward));
 
       document.getElementById('territoryPreviewInfo').innerHTML =
-        `<span class="text-emerald-400 font-bold">Đã nhận diện ${parsedTerritoryRows.length} Phường/Xã</span>: ${parsedTerritoryRows.map(t => `${t.ward} (${t.hamlets.length} khu phố/thôn)`).join(' • ')}`;
+        `<span class="text-emerald-400 font-bold">Đã nhận diện ${parsedTerritoryRows.length} Phường/Xã (tự động lọc bỏ dòng tiêu đề &amp; tách từng nút Khu phố/Thôn)</span>: ${parsedTerritoryRows.map(t => `${t.ward} (${t.hamlets.length} nút)`).join(' • ')}`;
     }
 
     async function saveImportedTerritory() {
@@ -2741,15 +3094,15 @@
         Swal.fire({ icon: 'warning', title: 'Chưa có dữ liệu địa bàn', text: 'Anh vui lòng chọn file Excel Địa bàn trước.' });
         return;
       }
-      appState.territory = parsedTerritoryRows;
+      appState.territory = cleanTerritoryArray(parsedTerritoryRows);
       saveLocalCache();
       renderAllUI();
 
       try {
         if (getWebAppUrl()) {
-          await postToCloud({ action: 'saveTerritory', territory: parsedTerritoryRows });
+          await postToCloud({ action: 'saveTerritory', territory: appState.territory });
         }
-        Swal.fire({ icon: 'success', title: `Đã cập nhật ${parsedTerritoryRows.length} Phường/Xã vào Tab 1 & Tab 2!`, timer: 1600, showConfirmButton: false });
+        Swal.fire({ icon: 'success', title: `Đã cập nhật ${appState.territory.length} Phường/Xã vào Tab 1 & Tab 2!`, timer: 1600, showConfirmButton: false });
       } catch (err) {
         Swal.fire({ icon: 'warning', title: 'Đã lưu trên máy (Chưa đồng bộ Cloud)', text: err.message });
       }
