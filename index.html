@@ -3963,89 +3963,93 @@
     }
   </script>
 
-<!-- === MODULE SẮP XẾP CỘT THÔNG MINH CHO 2 BẢNG TỔNG KẾT === -->
+<!-- === MODULE SẮP XẾP CỘT NHẸ & KHÔNG GÂY LAG === -->
 <style>
   th.sortable-col {
     cursor: pointer !important;
     user-select: none;
-    position: relative;
-    transition: filter 0.15s ease, background-color 0.15s ease;
     white-space: nowrap;
   }
   th.sortable-col:hover {
     filter: brightness(1.12);
   }
-  th.sortable-col .sort-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-left: 5px;
-    padding: 1px 5px;
-    border-radius: 4px;
+  th.sortable-col::after {
+    content: ' ⇅';
+    display: inline-block;
+    margin-left: 4px;
     font-size: 10px;
-    font-weight: 800;
-    line-height: 1.2;
-    background: rgba(255, 255, 255, 0.16);
-    color: inherit;
-    opacity: 0.8;
-    transition: all 0.15s ease;
+    opacity: 0.65;
   }
-  th.sortable-col:hover .sort-badge {
+  th.sortable-col.sort-asc::after {
+    content: ' ▲';
     opacity: 1;
-    background: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
   }
-  th.sortable-col.sort-asc .sort-badge,
-  th.sortable-col.sort-desc .sort-badge {
+  th.sortable-col.sort-desc::after {
+    content: ' ▼';
     opacity: 1;
-    background: #ffffff;
-    color: #0f172a;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    color: #ffffff;
   }
 </style>
 
 <script>
 (function () {
-  let isInternalSorting = false;
-
-  // Bóc tách chuẩn giá trị số (kể cả %, +14 (35%), -2 (-29%)) hoặc chữ tiếng Việt
-  function parseCellSortValue(cell) {
-    if (!cell) return { type: 'text', value: '' };
-    const rawAttr = cell.getAttribute('data-sort-value');
-    const text = (rawAttr !== null ? rawAttr : cell.innerText || cell.textContent || '').trim();
-
-    if (text === '-' || text === '—') {
-      return { type: 'number', value: 0 };
-    }
-
-    // Loại bỏ nút bung "v KP (8)" khi lấy tên địa điểm để sắp xếp A-Z chính xác
-    const clone = cell.cloneNode(true);
-    clone.querySelectorAll('button, .kp-badge, [data-kp-toggle]').forEach((el) => el.remove());
-    const cleanName = (clone.innerText || clone.textContent || '').trim();
-
-    // Nhận diện ô số liệu: "54", "48.2%", "+14 (35%)", "-2 (-29%)", "0 (0%)"
-    const numMatch = text.match(/^[+-]?\d+(?:[.,]\d+)?/);
-    if (numMatch && /^[\s+\-\d.,%()]+$/.test(text)) {
-      const normalized = parseFloat(numMatch[0].replace(',', '.'));
-      if (!isNaN(normalized)) {
-        return { type: 'number', value: normalized };
-      }
-    }
-
-    return { type: 'text', value: cleanName || text };
+  function isSummaryTable(table) {
+    const thead = table.querySelector('thead');
+    if (!thead) return false;
+    const hText = (thead.textContent || '').toUpperCase();
+    const isTable1 =
+      hText.includes('SL THÁNG TRƯỚC') ||
+      hText.includes('SL THÁNG NÀY') ||
+      hText.includes('DỰ PHÓNG CUỐI THÁNG');
+    const isTable2 =
+      hText.includes('NHÂN VIÊN') &&
+      (hText.includes('SL CẬP NHẬT') || hText.includes('DỰ PHÓNG THÁNG'));
+    return isTable1 || isTable2;
   }
 
-  // Nhận diện dòng TỔNG CỘNG để luôn ghim cứng ở đáy bảng
+  function markSortableHeaders() {
+    const tables = document.querySelectorAll('table');
+    for (let i = 0; i < tables.length; i++) {
+      const table = tables[i];
+      if (!isSummaryTable(table)) continue;
+      const ths = table.querySelectorAll('thead tr th');
+      for (let j = 0; j < ths.length; j++) {
+        if (!ths[j].classList.contains('sortable-col')) {
+          ths[j].classList.add('sortable-col');
+          ths[j].title = 'Bấm 1 lần: Tăng dần | Bấm lần nữa: Giảm dần';
+        }
+      }
+    }
+  }
+
+  function parseCellSortValue(cell) {
+    if (!cell) return { type: 'text', value: '' };
+    const text = (cell.textContent || '').trim();
+    if (text === '-' || text === '—') return { type: 'number', value: 0 };
+
+    const numMatch = text.match(/^[+-]?\d+(?:[.,]\d+)?/);
+    if (numMatch && /^[\s+\-\d.,%()]+$/.test(text)) {
+      const num = parseFloat(numMatch[0].replace(',', '.'));
+      if (!isNaN(num)) return { type: 'number', value: num };
+    }
+
+    const clone = cell.cloneNode(true);
+    const btns = clone.querySelectorAll('button, .kp-badge, [data-kp-toggle]');
+    for (let i = 0; i < btns.length; i++) btns[i].remove();
+    return { type: 'text', value: (clone.textContent || text).trim() };
+  }
+
   function isTotalRow(tr) {
-    const rowText = (tr.innerText || tr.textContent || '').toUpperCase().trim();
+    const txt = (tr.textContent || '').toUpperCase();
     return (
       tr.classList.contains('total-row') ||
       tr.hasAttribute('data-total-row') ||
-      rowText.includes('TỔNG CỘNG') ||
-      rowText.startsWith('Σ')
+      txt.includes('TỔNG CỘNG') ||
+      txt.trim().startsWith('Σ')
     );
   }
 
-  // Nhận diện dòng con (Khu phố bung chi tiết) đi kèm dòng cha (Phường/Xã)
   function isChildRow(tr) {
     if (
       tr.hasAttribute('data-parent') ||
@@ -4058,174 +4062,97 @@
     }
     const secondCell = tr.cells && tr.cells[1];
     if (secondCell) {
-      const cellTxt = (secondCell.innerText || '').trim();
-      const padLeft = parseFloat(window.getComputedStyle(secondCell).paddingLeft || '0');
-      if (cellTxt.startsWith('↳') || cellTxt.startsWith('└') || padLeft >= 24) {
-        return true;
-      }
+      const txt = (secondCell.textContent || '').trim();
+      if (txt.startsWith('↳') || txt.startsWith('└') || txt.startsWith('•')) return true;
+      const inlinePad = parseFloat(secondCell.style.paddingLeft || '0');
+      if (inlinePad >= 20) return true;
     }
     return false;
   }
 
-  // Gom nhóm [Dòng cha + Các dòng con Khu phố] để không bị tách rời khi sắp xếp
-  function groupRowsWithChildren(rows) {
+  document.addEventListener('click', function (e) {
+    const th = e.target.closest ? e.target.closest('th.sortable-col') : null;
+    if (!th) {
+      setTimeout(markSortableHeaders, 350);
+      return;
+    }
+
+    const headerRow = th.parentElement;
+    const table = th.closest('table');
+    if (!headerRow || !table) return;
+
+    const tbody = table.querySelector('tbody');
+    if (!tbody) return;
+
+    const colIndex = Array.prototype.indexOf.call(headerRow.children, th);
+    if (colIndex < 0) return;
+
+    const nextDir = th.classList.contains('sort-asc') ? 'desc' : 'asc';
+
+    const allThs = headerRow.querySelectorAll('th');
+    for (let i = 0; i < allThs.length; i++) {
+      allThs[i].classList.remove('sort-asc', 'sort-desc');
+    }
+    th.classList.add(nextDir === 'asc' ? 'sort-asc' : 'sort-desc');
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const totalRows = [];
     const groups = [];
     let currentGroup = null;
 
-    rows.forEach((tr) => {
-      if (isChildRow(tr) && currentGroup) {
+    for (let i = 0; i < rows.length; i++) {
+      const tr = rows[i];
+      if (isTotalRow(tr)) {
+        totalRows.push(tr);
+      } else if (isChildRow(tr) && currentGroup) {
         currentGroup.children.push(tr);
       } else {
         currentGroup = { parent: tr, children: [] };
         groups.push(currentGroup);
       }
-    });
+    }
 
-    return groups;
-  }
-
-  // Nhận diện đúng 2 bảng tổng kết trên trang
-  function isSummaryTable(table) {
-    const headerText = Array.from(table.querySelectorAll('thead th'))
-      .map((th) => (th.innerText || '').toUpperCase().trim())
-      .join(' | ');
-
-    const isTable1 =
-      headerText.includes('SL THÁNG TRƯỚC') ||
-      headerText.includes('SL THÁNG NÀY') ||
-      headerText.includes('DỰ PHÓNG CUỐI THÁNG');
-
-    const isTable2 =
-      headerText.includes('NHÂN VIÊN') &&
-      (headerText.includes('SL CẬP NHẬT') || headerText.includes('DỰ PHÓNG THÁNG'));
-
-    return isTable1 || isTable2;
-  }
-
-  // Reset icon sắp xếp khi người dùng đổi bộ lọc ngày hoặc chuyển tab Địa phương / Nhóm hàng
-  function resetSortIndicators(table) {
-    const headerRow = table.querySelector('thead tr');
-    if (!headerRow) return;
-    headerRow.querySelectorAll('th.sortable-col').forEach((th) => {
-      th.dataset.sortDir = 'none';
-      th.classList.remove('sort-asc', 'sort-desc');
-      const badge = th.querySelector('.sort-badge');
-      if (badge) badge.textContent = '⇅';
-    });
-  }
-
-  // Gắn nút sắp xếp cho từng cột
-  function enhanceSummaryTables() {
-    document.querySelectorAll('table').forEach((table) => {
-      if (!isSummaryTable(table)) return;
-
-      const headerRow = table.querySelector('thead tr');
-      if (!headerRow) return;
-
-      Array.from(headerRow.querySelectorAll('th')).forEach((th, colIndex) => {
-        if (th.dataset.sortBound === '1') return;
-        th.dataset.sortBound = '1';
-        th.classList.add('sortable-col');
-        th.title = 'Bấm 1 lần: Tăng dần | Bấm lần nữa: Giảm dần';
-
-        if (!th.querySelector('.sort-badge')) {
-          const badge = document.createElement('span');
-          badge.className = 'sort-badge';
-          badge.textContent = '⇅';
-          th.appendChild(badge);
-        }
-
-        th.addEventListener('click', function () {
-          const tbody = table.querySelector('tbody');
-          if (!tbody) return;
-
-          // Bấm lần 1 -> Tăng dần (asc) | Bấm lần 2 -> Giảm dần (desc)
-          const currentDir = th.dataset.sortDir || 'none';
-          const nextDir = currentDir === 'asc' ? 'desc' : 'asc';
-
-          resetSortIndicators(table);
-
-          th.dataset.sortDir = nextDir;
-          th.classList.add(nextDir === 'asc' ? 'sort-asc' : 'sort-desc');
-          const activeBadge = th.querySelector('.sort-badge');
-          if (activeBadge) activeBadge.textContent = nextDir === 'asc' ? '▲' : '▼';
-
-          const allBodyRows = Array.from(tbody.querySelectorAll('tr'));
-          const totalRows = [];
-          const dataRows = [];
-
-          allBodyRows.forEach((tr) => {
-            if (isTotalRow(tr)) {
-              totalRows.push(tr);
-            } else {
-              dataRows.push(tr);
-            }
-          });
-
-          const groups = groupRowsWithChildren(dataRows);
-
-          groups.sort((a, b) => {
-            const valA = parseCellSortValue(a.parent.cells[colIndex]);
-            const valB = parseCellSortValue(b.parent.cells[colIndex]);
-
-            let cmp = 0;
-            if (valA.type === 'number' && valB.type === 'number') {
-              cmp = valA.value - valB.value;
-            } else {
-              cmp = String(valA.value).localeCompare(String(valB.value), 'vi', {
-                numeric: true,
-                sensitivity: 'base',
-              });
-            }
-            return nextDir === 'asc' ? cmp : -cmp;
-          });
-
-          // Đánh lại số thứ tự STT (1, 2, 3...) theo thứ hạng mới (trừ khi bấm sắp xếp chính cột STT)
-          const firstHeaderText = (headerRow.cells[0]?.innerText || '').toUpperCase().trim();
-          const hasSttCol = firstHeaderText.startsWith('STT');
-
-          isInternalSorting = true;
-          const frag = document.createDocumentFragment();
-
-          groups.forEach((group, idx) => {
-            if (hasSttCol && colIndex !== 0 && group.parent.cells[0]) {
-              group.parent.cells[0].textContent = String(idx + 1);
-            }
-            frag.appendChild(group.parent);
-            group.children.forEach((childTr) => frag.appendChild(childTr));
-          });
-
-          // Luôn giữ dòng TỔNG CỘNG ở cuối cùng
-          totalRows.forEach((tRow) => frag.appendChild(tRow));
-          tbody.appendChild(frag);
-
-          setTimeout(() => {
-            isInternalSorting = false;
-          }, 50);
+    groups.sort(function (a, b) {
+      const valA = parseCellSortValue(a.parent.cells[colIndex]);
+      const valB = parseCellSortValue(b.parent.cells[colIndex]);
+      let cmp = 0;
+      if (valA.type === 'number' && valB.type === 'number') {
+        cmp = valA.value - valB.value;
+      } else {
+        cmp = String(valA.value).localeCompare(String(valB.value), 'vi', {
+          numeric: true,
+          sensitivity: 'base',
         });
-      });
+      }
+      return nextDir === 'asc' ? cmp : -cmp;
     });
-  }
 
-  document.addEventListener('DOMContentLoaded', enhanceSummaryTables);
-  window.addEventListener('load', enhanceSummaryTables);
+    const firstHeader = (headerRow.cells[0] ? headerRow.cells[0].textContent : '').toUpperCase().trim();
+    const hasStt = firstHeader.startsWith('STT');
+    const frag = document.createDocumentFragment();
 
-  let debounceTimer = null;
-  const observer = new MutationObserver((mutations) => {
-    if (isInternalSorting) return;
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      mutations.forEach((m) => {
-        const table = m.target && m.target.closest ? m.target.closest('table') : null;
-        if (table && isSummaryTable(table)) {
-          resetSortIndicators(table);
-        }
-      });
-      enhanceSummaryTables();
-    }, 120);
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      if (hasStt && colIndex !== 0 && g.parent.cells[0]) {
+        g.parent.cells[0].textContent = String(i + 1);
+      }
+      frag.appendChild(g.parent);
+      for (let k = 0; k < g.children.length; k++) {
+        frag.appendChild(g.children[k]);
+      }
+    }
+
+    for (let i = 0; i < totalRows.length; i++) {
+      frag.appendChild(totalRows[i]);
+    }
+
+    tbody.appendChild(frag);
   });
 
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', markSortableHeaders);
+  window.addEventListener('load', markSortableHeaders);
+  setInterval(markSortableHeaders, 1500);
 })();
+</script>
 </script>
 </body></html>
