@@ -1196,7 +1196,13 @@
         const raw = localStorage.getItem(STORAGE_KEYS.CACHE_STATE);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.orders) appState.orders = parsed.orders;
+          if (parsed.orders) {
+            appState.orders = {
+              current: Array.isArray(parsed.orders.current) ? parsed.orders.current.map(o => normalizeIncomingOrder(o, 'current')) : [],
+              minus1: Array.isArray(parsed.orders.minus1) ? parsed.orders.minus1.map(o => normalizeIncomingOrder(o, 'minus1')) : [],
+              minus2: Array.isArray(parsed.orders.minus2) ? parsed.orders.minus2.map(o => normalizeIncomingOrder(o, 'minus2')) : []
+            };
+          }
           if (Array.isArray(parsed.territory) && parsed.territory.length) appState.territory = cleanTerritoryArray(parsed.territory);
           if (Array.isArray(parsed.opportunities) && parsed.opportunities.length) appState.opportunities = parsed.opportunities;
           if (Array.isArray(parsed.learning)) appState.learning = parsed.learning;
@@ -1271,12 +1277,119 @@
       return json;
     }
 
+    function parseDayAndDateFromAny(rawDay, rawDateStr, fallbackCreatedAt = '') {
+      const now = new Date();
+      const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+      const curYear = now.getFullYear();
+
+      // Trường hợp rawDay là timestamp mili-giây (do Google Sheets Date bị ép Number)
+      const numDay = Number(rawDay);
+      if (!isNaN(numDay) && numDay > 100000000000) {
+        const d = new Date(numDay);
+        if (!isNaN(d.getTime())) {
+          const vnD = new Date(d.getTime() + 7 * 3600 * 1000);
+          const dd = vnD.getUTCDate();
+          const mm = String(vnD.getUTCMonth() + 1).padStart(2, '0');
+          const yyyy = vnD.getUTCFullYear();
+          return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${mm}/${yyyy}` };
+        }
+      }
+
+      const s = String(rawDateStr || '').trim();
+      const mFull = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (mFull) {
+        const dd = Math.min(31, Math.max(1, parseInt(mFull[1], 10)));
+        const mm = String(parseInt(mFull[2], 10)).padStart(2, '0');
+        const yyyy = mFull[3].length === 2 ? `20${mFull[3]}` : mFull[3];
+        return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${mm}/${yyyy}` };
+      }
+
+      const mShort = s.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+      if (mShort) {
+        const dd = Math.min(31, Math.max(1, parseInt(mShort[1], 10)));
+        const mm = String(parseInt(mShort[2], 10)).padStart(2, '0');
+        return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${mm}/${curYear}` };
+      }
+
+      if (!isNaN(numDay) && numDay >= 1 && numDay <= 31) {
+        const dd = Math.floor(numDay);
+        return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${curMonth}/${curYear}` };
+      }
+
+      if (fallbackCreatedAt) {
+        const mFallback = String(fallbackCreatedAt).match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+        if (mFallback) {
+          const dd = Math.min(31, Math.max(1, parseInt(mFallback[1], 10)));
+          const mm = String(parseInt(mFallback[2], 10)).padStart(2, '0');
+          const yyyy = mFallback[3].length === 2 ? `20${mFallback[3]}` : mFallback[3];
+          return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${mm}/${yyyy}` };
+        }
+      }
+
+      return { day: 1, dateStr: `01/${curMonth}/${curYear}` };
+    }
+
+    function normalizeIncomingOrder(o, monthKey = 'current') {
+      if (!o || typeof o !== 'object') return o;
+      const dateStrVal = String(o.dateStr || '').trim();
+      const channelVal = String(o.channel || '').trim();
+      const isShifted9Col =
+        (dateStrVal && !/\d/.test(dateStrVal)) &&
+        (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(channelVal) || Number(o.day) > 31 || Number(o.day) === 1);
+
+      if (isShifted9Col) {
+        const realStaff = dateStrVal;
+        const realCustomer = String(o.staff || '').trim();
+        const realCatStr = String(o.customer || '').trim();
+        const realWard = String(o.category || '').trim();
+        const realHamlet = String(o.ward || '').trim();
+        const realChStr = String(o.hamlet || '').trim();
+        const realCreatedAt = channelVal;
+        const parsedDate = parseDayAndDateFromAny(o.day, '', realCreatedAt);
+
+        return {
+          ...o,
+          monthKey: o.monthKey || monthKey,
+          day: parsedDate.day,
+          dateStr: parsedDate.dateStr,
+          staff: realStaff,
+          customer: realCustomer,
+          categories: realCatStr ? realCatStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
+          category: realCatStr,
+          ward: realWard,
+          hamlet: realHamlet,
+          channels: realChStr ? realChStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
+          channel: realChStr,
+          createdAt: realCreatedAt
+        };
+      }
+
+      const parsedDate = parseDayAndDateFromAny(o.day, o.dateStr, o.createdAt);
+      const catStr = Array.isArray(o.categories) && o.categories.length
+        ? o.categories.join(', ')
+        : String(o.category || '').trim();
+      const chStr = Array.isArray(o.channels) && o.channels.length
+        ? o.channels.join(', ')
+        : String(o.channel || '').trim();
+
+      return {
+        ...o,
+        monthKey: o.monthKey || monthKey,
+        day: parsedDate.day,
+        dateStr: parsedDate.dateStr,
+        categories: catStr ? catStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
+        category: catStr,
+        channels: chStr ? chStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
+        channel: chStr
+      };
+    }
+
     function applyCloudData(payload) {
       if (payload.orders) {
         appState.orders = {
-          current: Array.isArray(payload.orders.current) ? payload.orders.current : [],
-          minus1: Array.isArray(payload.orders.minus1) ? payload.orders.minus1 : [],
-          minus2: Array.isArray(payload.orders.minus2) ? payload.orders.minus2 : []
+          current: Array.isArray(payload.orders.current) ? payload.orders.current.map(o => normalizeIncomingOrder(o, 'current')) : [],
+          minus1: Array.isArray(payload.orders.minus1) ? payload.orders.minus1.map(o => normalizeIncomingOrder(o, 'minus1')) : [],
+          minus2: Array.isArray(payload.orders.minus2) ? payload.orders.minus2.map(o => normalizeIncomingOrder(o, 'minus2')) : []
         };
       }
       if (Array.isArray(payload.territory) && payload.territory.length) {
@@ -1613,7 +1726,11 @@
       const targetVN = isoToVnDate(targetIso);
 
       const monthOrders = appState.orders.current || [];
-      const todayOrders = monthOrders.filter(o => o.dateStr === targetVN || Number(o.day) === targetDay);
+      const targetDayMonthPrefix = targetVN.slice(0, 5); // VD: '16/12'
+      const todayOrders = monthOrders.filter(o => {
+        const dStr = String(o.dateStr || '').trim();
+        return dStr === targetVN || dStr.startsWith(targetDayMonthPrefix) || Number(o.day) === targetDay;
+      });
 
       const todayCatTotal = todayOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
       const monthCatTotal = monthOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
@@ -3345,7 +3462,7 @@
       let idxHamlet = headerRow.findIndex(h => /khu phố|thôn|công ty/i.test(h));
       let idxCat = headerRow.findIndex(h => /nhóm hàng|ngành hàng|sản phẩm/i.test(h));
       let idxChannel = headerRow.findIndex(h => /kênh|nguồn/i.test(h));
-      let idxCust = headerRow.findIndex(h => /tên khách|khách hàng|sđt/i.test(h));
+      let idxCust = headerRow.findIndex((h, i) => i !== idxChannel && /tên khách|khách hàng|sđt/i.test(h));
 
       const out = [];
       for (let i = startIdx; i < matrix.length; i++) {
@@ -3394,21 +3511,33 @@
     }
 
     function extractDayFromCell(val) {
+      const now = new Date();
+      const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+      const curYear = now.getFullYear();
+
       if (val instanceof Date && !isNaN(val.getTime())) {
         return { day: val.getDate(), dateStr: toVnDate(val) };
       }
       const s = String(val || '').trim();
       const n = Number(s.replace(/^ngày\s*/i, ''));
-      if (!isNaN(n)) {
-        if (n >= 1 && n <= 31) return { day: Math.floor(n), dateStr: String(Math.floor(n)) };
+      if (!isNaN(n) && s !== '') {
+        if (n >= 1 && n <= 31) {
+          const dd = Math.floor(n);
+          return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${curMonth}/${curYear}` };
+        }
         if (n > 30000 && n < 70000) {
           const d = new Date(Math.floor(n - 25569) * 86400 * 1000);
           if (!isNaN(d.getTime())) return { day: d.getUTCDate(), dateStr: toVnDate(d, true) };
         }
       }
-      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if (m) return { day: Math.min(31, Math.max(1, parseInt(m[1], 10))), dateStr: s };
-      return { day: 1, dateStr: '1' };
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
+      if (m) {
+        const dd = Math.min(31, Math.max(1, parseInt(m[1], 10)));
+        const mm = String(parseInt(m[2], 10)).padStart(2, '0');
+        const yyyy = m[3] ? (m[3].length === 2 ? `20${m[3]}` : m[3]) : curYear;
+        return { day: dd, dateStr: `${String(dd).padStart(2, '0')}/${mm}/${yyyy}` };
+      }
+      return { day: 1, dateStr: `01/${curMonth}/${curYear}` };
     }
 
     async function executeDataSheetImport() {
