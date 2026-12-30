@@ -1806,11 +1806,38 @@
       document.getElementById('kpiOldCustCount').textContent = oldCustCount;
       document.getElementById('kpiOldCustPct').textContent = `${oldCustPct}% lũy kế`;
 
+      const staffStats = staffList.map(st => ({
+        name: st,
+        cToday: todayOrders.filter(o => o.staff === st).length,
+        hasNoOrder: todayAllEntries.some(o => o.staff === st && isNoOrderRecord(o)),
+        cMonth: monthOrders.filter(o => o.staff === st).length
+      }));
+
+      // Xác định Top 3 bạn điền nhiều nhất trong tháng (chỉ trao huy chương khi > 0)
+      const topRankByMonth = [...staffStats].sort((a, b) => b.cMonth - a.cMonth || b.cToday - a.cToday);
+      const medalMap = {};
+      if (topRankByMonth[0] && topRankByMonth[0].cMonth > 0) medalMap[topRankByMonth[0].name] = '🥇';
+      if (topRankByMonth[1] && topRankByMonth[1].cMonth > 0) medalMap[topRankByMonth[1].name] = '🥈';
+      if (topRankByMonth[2] && topRankByMonth[2].cMonth > 0) medalMap[topRankByMonth[2].name] = '🥉';
+
+      // Sắp xếp hiển thị: Các bạn ít nhất (theo lũy kế tháng, rồi hôm nay) lên đầu
+      const sortedForDisplay = [...staffStats].sort((a, b) => a.cMonth - b.cMonth || a.cToday - b.cToday);
+
       const grid = document.getElementById('staffProgressGrid');
-      grid.innerHTML = staffList.map((st, idx) => {
-        const cToday = todayOrders.filter(o => o.staff === st).length;
-        const hasNoOrder = todayAllEntries.some(o => o.staff === st && isNoOrderRecord(o));
-        const cMonth = monthOrders.filter(o => o.staff === st).length;
+      grid.innerHTML = sortedForDisplay.map((item, idx) => {
+        const st = item.name;
+        const cToday = item.cToday;
+        const hasNoOrder = item.hasNoOrder;
+        const cMonth = item.cMonth;
+        const medal = medalMap[st] || '';
+        const isWeak = !medal && idx < 3; // 3 bạn điền ít nhất gắn icon yếu
+
+        let prefixIcon = '';
+        if (medal) {
+          prefixIcon = `<span class="mr-1">${medal}</span>`;
+        } else if (isWeak) {
+          prefixIcon = `<span class="mr-1" title="Cần tăng tốc">⚠️</span>`;
+        }
 
         let badgeHtml = '';
         if (cToday > 0) {
@@ -1822,10 +1849,10 @@
         }
 
         return `
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 flex items-center justify-between gap-1.5">
+          <div class="rounded-xl bg-slate-900/90 border ${isWeak ? 'border-rose-500/40' : medal ? 'border-amber-400/40' : 'border-slate-800'} px-2.5 py-2 flex items-center justify-between gap-1.5">
             <div class="min-w-0 flex-1">
-              <div class="text-[11px] sm:text-xs font-bold text-slate-100 leading-tight break-words">${idx + 1}. ${escapeHtml(st)}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Tháng: <strong class="text-sky-300">${cMonth}</strong></div>
+              <div class="text-[11px] sm:text-xs font-bold text-slate-100 leading-tight break-words">${prefixIcon}${idx + 1}. ${escapeHtml(st)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tháng: <strong class="${isWeak ? 'text-rose-400' : 'text-sky-300'}">${cMonth}</strong></div>
             </div>
             <div class="shrink-0">${badgeHtml}</div>
           </div>
