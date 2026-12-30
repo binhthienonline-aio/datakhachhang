@@ -22,6 +22,7 @@
       background-color: var(--bg-base);
       color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
     .luxury-glass {
       background: linear-gradient(145deg, rgba(19, 30, 54, 0.96), rgba(11, 18, 34, 0.98));
@@ -250,8 +251,18 @@
           </div>
         </div>
 
+        <!-- NÚT BẤM NHANH TRÊN CÙNG CHO ĐIỆN THOẠI: HOÀN TẤT (KHÔNG CÓ ĐƠN) -->
+        <div class="mb-4">
+          <button type="button" id="btnNoOrderCompleteTop" onclick="submitNoOrderCompletion()"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-500/20 to-teal-500/25 hover:from-emerald-500/35 hover:to-teal-500/35 text-emerald-300 font-black text-xs sm:text-sm border border-emerald-400/50 shadow-lg shadow-emerald-950/40 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+            <i class="fa-solid fa-circle-check text-base"></i>
+            <span>HOÀN TẤT (Không có KH hôm nay)</span>
+          </button>
+          <p class="text-[10px] text-slate-400 text-center mt-1">Chọn tên Chiến binh bên dưới rồi bấm nút này nếu hôm nay không phát sinh đơn</p>
+        </div>
+
         <!-- BƯỚC CHUNG: CHIẾN BINH & NGÀY MUA -->
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 space-y-4">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 sm:p-4 mb-5 space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-8">
               <div class="flex items-center justify-between mb-2">
@@ -293,12 +304,6 @@
             class="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs sm:text-sm border border-dashed border-amber-400/50 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-user-plus"></i>
             <span id="btnAddMoreCustomerLabel">+ Thêm thông tin KH 2</span>
-          </button>
-
-          <button type="button" id="btnNoOrderComplete" onclick="submitNoOrderCompletion()"
-            class="px-5 py-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-extrabold text-xs sm:text-sm border border-emerald-400/40 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>HOÀN TẤT (Không có đơn)</span>
           </button>
 
           <button type="button" id="btnSubmitBatchOrders" onclick="submitAllCustomerCards()"
@@ -1503,11 +1508,12 @@
     }
 
     function applyAdminUiState() {
+      const isLead = (typeof currentUserRole !== 'undefined' && currentUserRole === 'lead');
       document.querySelectorAll('.admin-tab').forEach(el => {
         el.classList.toggle('hidden', !isAdminUnlocked);
       });
       document.querySelectorAll('.admin-only-btn').forEach(el => {
-        el.classList.toggle('hidden', !isAdminUnlocked);
+        el.classList.toggle('hidden', !isAdminUnlocked && !isLead);
       });
       const icon = document.getElementById('adminLockIcon');
       const text = document.getElementById('adminLockText');
@@ -1515,11 +1521,15 @@
       if (isAdminUnlocked) {
         icon.className = 'fa-solid fa-lock-open text-emerald-400';
         text.textContent = 'Đang mở Admin';
-        btn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-400/40 transition flex items-center gap-1.5';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-400/40 transition flex items-center gap-1.5';
+      } else if (isLead) {
+        icon.className = 'fa-solid fa-user-shield text-sky-400';
+        text.textContent = 'Trưởng ca (Lead)';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-[11px] sm:text-xs font-bold border border-sky-400/40 transition flex items-center gap-1.5';
       } else {
         icon.className = 'fa-solid fa-lock';
         text.textContent = 'Khóa Admin';
-        btn.className = 'px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-400/30 transition flex items-center gap-1.5';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 text-[11px] sm:text-xs font-bold border border-amber-400/30 transition flex items-center gap-1.5';
       }
     }
 
@@ -1810,16 +1820,16 @@
         } else if (hasNoOrder) {
           badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-400/40" title="Đã hoàn tất báo cáo (Không có đơn)">0</span>`;
         } else {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-[10px] font-black bg-rose-500/20 text-rose-400 border-rose-500/40 whitespace-nowrap">CHƯA BÁO CÁO</span>`;
+          badgeHtml = `<span class="px-1.5 py-0.5 rounded-md border text-[9px] sm:text-[10px] font-black bg-rose-500/20 text-rose-400 border-rose-500/40 shrink-0 whitespace-nowrap">CHƯA</span>`;
         }
 
         return `
-          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-200 truncate">${idx + 1}. ${escapeHtml(st)}</div>
-              <div class="text-[10px] text-slate-400">Tháng: <strong class="text-sky-300">${cMonth}</strong></div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-bold text-slate-100 leading-tight break-words">${idx + 1}. ${escapeHtml(st)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tháng: <strong class="text-sky-300">${cMonth}</strong></div>
             </div>
-            ${badgeHtml}
+            <div class="shrink-0">${badgeHtml}</div>
           </div>
         `;
       }).join('');
@@ -2318,8 +2328,8 @@
       const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       const projFactor = daysInMonth / Math.max(1, cutoffDay);
 
-      const curOrders = (appState.orders.current || []).filter(o => Number(o.day || 1) <= cutoffDay);
-      const prevOrders = (appState.orders[compKey] || []).filter(o => Number(o.day || 1) <= cutoffDay);
+      const curOrders = (appState.orders.current || []).filter(o => !isNoOrderRecord(o) && Number(o.day || 1) <= cutoffDay);
+      const prevOrders = (appState.orders[compKey] || []).filter(o => !isNoOrderRecord(o) && Number(o.day || 1) <= cutoffDay);
 
       const wardsList = getActiveWardsList();
       const catList = getCategoryDisplayList();
@@ -3179,7 +3189,7 @@
                 <span class="text-[11px] font-extrabold text-emerald-300 uppercase">
                   <i class="fa-solid fa-graduation-cap mr-1"></i> Hành động thực chiến từ Kho Học Hỏi (Tab 4):
                 </span>
-                <button type="button" onclick="switchMainTab('tab4')"
+                <button type="button" onclick="switchTab(4)"
                   class="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold transition">
                   + Up File Học Hành Động
                 </button>
@@ -3206,7 +3216,7 @@
               ` : `
                 <div class="p-2.5 rounded-xl bg-slate-900/80 border border-dashed border-slate-700 text-[11px] text-slate-400 flex items-center justify-between gap-2">
                   <span>Chưa có file học hành động cho mục này.</span>
-                  <button type="button" onclick="switchMainTab('tab4')" class="text-amber-300 font-bold hover:underline shrink-0">
+                  <button type="button" onclick="switchTab(4)" class="text-amber-300 font-bold hover:underline shrink-0">
                     Mở Tab 4 nạp file →
                   </button>
                 </div>
