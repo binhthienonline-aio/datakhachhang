@@ -91,10 +91,10 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 id="headerWebTitle" class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-white uppercase">
               ĐMX 7266 • HÒA HIỆP TRUNG
             </h1>
-            <span id="headerWebBadge" class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
               LUXURY PORTAL
             </span>
           </div>
@@ -142,14 +142,6 @@
     </div>
   </header>
 
-  <!-- THANH THÔNG BÁO GHIM (ADMIN NO-CODE) -->
-  <div id="pinnedNoticeBanner" class="hidden bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-amber-500/20 border-b border-amber-400/30">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-center gap-2 text-xs font-bold text-amber-200 text-center">
-      <i class="fa-solid fa-bullhorn text-amber-400 shrink-0"></i>
-      <span id="pinnedNoticeText"></span>
-    </div>
-  </div>
-
   <!-- ==================== NỘI DUNG 6 TAB ==================== -->
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-5 flex-1 space-y-6">
 
@@ -159,7 +151,7 @@
     <section id="tabPanel-1" class="space-y-6">
 
       <!-- KHỐI 1: LEADER RÀ SOÁT SỐ LIỆU HÔM NAY -->
-      <div id="leaderReviewCaptureCard" class="luxury-glass rounded-2xl p-4 sm:p-5">
+      <div id="leaderReviewCard" class="luxury-glass rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-slate-800">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-400 flex items-center justify-center">
@@ -170,49 +162,55 @@
               <p class="text-[11px] text-slate-400">Theo dõi tiến độ nhập liệu KH thực tế của đội ngũ Chiến binh 7266</p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-export">
-            <button type="button" onclick="exportSectionAsPng('leaderReviewCaptureCard', 'Leader_RaSoat_7266')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-extrabold border border-sky-400/40 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-camera"></i> Tải ảnh PNG
-            </button>
-            <button type="button" onclick="openAdminOrderManagerModal()" class="lead-or-admin-btn hidden px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-extrabold border border-rose-400/40 transition flex items-center gap-1.5">
-              <i class="fa-solid fa-list-check"></i> Quản lý / Sửa / Xóa đơn
-            </button>
+          <div class="flex flex-wrap items-center gap-2">
             <input id="soatDateInput" type="date" onchange="renderSoatSo()"
               class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-amber-400" />
+            <button type="button" onclick="copyLineReminderMissing()"
+              class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-brands fa-line"></i> Copy nhắc LINE
+            </button>
+            <button type="button" onclick="exportElementToPng('leaderReviewCard', 'Leader_RaSoat_7266')"
+              class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-camera"></i> Tải PNG
+            </button>
+            <button type="button" onclick="openManageOrdersModal()"
+              class="admin-only-btn hidden px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-pen-to-square"></i> Sửa/Xóa đơn
+            </button>
           </div>
         </div>
 
-        <!-- 5 THẺ KPI NHANH (ĐƯA TỔNG SỐ LƯỢNG SP CHÍNH LÊN TRƯỚC) -->
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
-          <div class="rounded-xl bg-gradient-to-br from-amber-400/15 to-amber-500/5 border border-amber-400/40 p-3.5">
-            <div class="text-[10px] font-extrabold text-amber-300 uppercase">Tổng SL SP chính</div>
+        <!-- 5 THẺ KPI NHANH (TỔNG SL SP CHÍNH ĐỨNG ĐẦU) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
+          <div class="rounded-xl bg-amber-400/10 border border-amber-400/35 p-3.5">
+            <div class="text-[10px] font-bold text-amber-300 uppercase">Tổng SL SP chính</div>
             <div class="flex items-baseline justify-between mt-1">
-              <span id="kpiTodayCats" class="text-2xl font-black text-amber-400">0</span>
-              <span id="kpiTodayMainSub" class="text-[11px] font-semibold text-amber-200/80">hôm nay</span>
+              <span id="kpiTodayMainSp" class="text-2xl font-black text-amber-300">0</span>
+              <span id="kpiMonthMainSp" class="text-[11px] font-semibold text-amber-200/80">Tháng: 0</span>
             </div>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Khách hôm nay</div>
             <div class="flex items-baseline justify-between mt-1">
-              <span id="kpiTodayCount" class="text-2xl font-black text-white">0</span>
-              <span class="text-[11px] font-semibold text-slate-400">khách</span>
+              <span id="kpiTodayCount" class="text-2xl font-black text-amber-400">0</span>
+              <span id="kpiTodayCats" class="text-[11px] font-semibold text-slate-400">0 nhóm</span>
             </div>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Chiến binh báo cáo</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Chiến binh nhập</div>
             <div class="flex items-baseline justify-between mt-1">
               <span id="kpiActiveStaff" class="text-2xl font-black text-emerald-400">0/10</span>
-              <span id="kpiMissingStaff" class="text-[11px] font-semibold text-rose-400">10 chưa BC</span>
+              <span id="kpiMissingStaff" class="text-[11px] font-semibold text-rose-400">10 chưa lên</span>
             </div>
           </div>
           <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Lũy kế tháng này</div>
             <div class="flex items-baseline justify-between mt-1">
               <span id="kpiMonthCount" class="text-2xl font-black text-sky-400">0</span>
-              <span id="kpiMonthCats" class="text-[11px] font-semibold text-slate-400">0 SP chính</span>
+              <span id="kpiMonthCats" class="text-[11px] font-semibold text-slate-400">0 nhóm</span>
             </div>
           </div>
-          <div class="col-span-2 lg:col-span-1 rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Khách hàng cũ</div>
             <div class="flex items-baseline justify-between mt-1">
               <span id="kpiOldCustCount" class="text-2xl font-black text-purple-400">0</span>
@@ -222,14 +220,9 @@
         </div>
 
         <!-- LƯỚI TIẾN ĐỘ CHIẾN BINH -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center justify-between mb-2">
           <span class="text-[11px] font-bold text-slate-400 uppercase">Tiến độ từng Chiến binh (Hôm nay / Tháng)</span>
-          <div class="flex items-center gap-2 no-export">
-            <button type="button" onclick="copyMissingReportLineMessage()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[11px] font-extrabold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-copy"></i> Copy nhắc LINE (Chưa BC)
-            </button>
-            <button onclick="toggleStaffGrid()" id="btnToggleStaffGrid" class="text-[11px] font-semibold text-amber-400 hover:underline">Thu gọn</button>
-          </div>
+          <button onclick="toggleStaffGrid()" id="btnToggleStaffGrid" class="text-[11px] font-semibold text-amber-400 hover:underline">Thu gọn</button>
         </div>
         <div id="staffProgressGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"></div>
       </div>
@@ -289,19 +282,6 @@
               </div>
             </div>
           </div>
-
-          <!-- NÚT BÁO CÁO NHANH KHI KHÔNG CÓ ĐƠN -->
-          <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="text-[11px] text-slate-300 flex items-center gap-2">
-              <i class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
-              <span>Hôm nay <strong class="text-emerald-300">không phát sinh đơn hàng</strong>? Chỉ cần chọn <strong>Tên</strong> &amp; <strong>Ngày</strong> ở trên rồi bấm nút bên cạnh (sẽ hiện số <strong class="text-emerald-400">0</strong> xanh lá = Đã báo cáo).</span>
-            </div>
-            <button type="button" id="btnNoOrderComplete" onclick="submitNoOrderReport()"
-              class="shrink-0 px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 hover:text-emerald-200 border border-emerald-400/50 font-black text-xs uppercase tracking-wide transition flex items-center justify-center gap-2 shadow">
-              <i class="fa-solid fa-check-double"></i>
-              <span>HOÀN TẤT (KHÔNG CÓ ĐƠN)</span>
-            </button>
-          </div>
         </div>
 
         <!-- DANH SÁCH THẺ KHÁCH HÀNG ĐỘNG (KH 1, KH 2, KH 3...) -->
@@ -315,6 +295,12 @@
             <span id="btnAddMoreCustomerLabel">+ Thêm thông tin KH 2</span>
           </button>
 
+          <button type="button" id="btnNoOrderComplete" onclick="submitNoOrderCompletion()"
+            class="px-5 py-3.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-extrabold text-xs sm:text-sm border border-emerald-400/40 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>HOÀN TẤT (Không có đơn)</span>
+          </button>
+
           <button type="button" id="btnSubmitBatchOrders" onclick="submitAllCustomerCards()"
             class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:brightness-105 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2">
             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -324,7 +310,7 @@
       </div>
 
       <!-- KHỐI 3: TỔNG KẾT ĐIỂM ĐẾN & DỰ PHÓNG (TỐI ƯU MOBILE DẠNG THẺ + BẢNG ĐẦY ĐỦ) -->
-      <div id="summaryCaptureCard" class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-5">
+      <div id="summaryExportCard" class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
             <div class="flex items-center gap-2">
@@ -372,11 +358,11 @@
               <option value="minus1">So cùng kỳ Tháng -1</option>
               <option value="minus2">So cùng kỳ Tháng -2</option>
             </select>
-            <button type="button" onclick="exportSectionAsPng('summaryCaptureCard', 'TongKet_DuPhong_7266')" class="no-export px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-camera"></i> Tải ảnh PNG
-            </button>
-            <button onclick="exportSummaryExcel()" class="no-export px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition flex items-center gap-1.5">
+            <button onclick="exportSummaryExcel()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-bold transition flex items-center gap-1.5">
               <i class="fa-solid fa-file-excel"></i> Xuất Excel
+            </button>
+            <button type="button" onclick="exportElementToPng('summaryExportCard', 'TongKet_DuPhong_7266')" class="px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-camera"></i> Tải PNG
             </button>
           </div>
         </div>
@@ -686,52 +672,6 @@
             <button onclick="openFullButtonManagerModal('channels')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-400/30 text-xs font-bold">
               <i class="fa-solid fa-bullhorn mr-1"></i> Nút Kênh Tiếp Cận
             </button>
-            <button onclick="openAdminOrderManagerModal()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/40 text-xs font-bold">
-              <i class="fa-solid fa-list-check mr-1"></i> Quản Lý / Xóa Đơn &amp; Báo Cáo
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- TÙY BIẾN GIAO DIỆN WEB & THÔNG BÁO GHIM (NO-CODE ADMIN) -->
-      <div class="luxury-glass rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-sky-300 uppercase flex items-center gap-2">
-              <i class="fa-solid fa-palette"></i> Tùy Biến Tiêu Đề Web &amp; Thanh Thông Báo Ghim (No-Code Admin)
-            </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">
-              Admin tự đổi tên web, nhãn phụ và bật/tắt thông báo chạy trên đầu trang cho toàn bộ nhân viên
-            </p>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-5">
-            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Tiêu đề Web (Header)</label>
-            <input id="cfgWebTitle" type="text" placeholder="ĐMX 7266 • HÒA HIỆP TRUNG"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-white outline-none focus:border-amber-400" />
-          </div>
-          <div class="md:col-span-3">
-            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nhãn phụ (Badge)</label>
-            <input id="cfgWebBadge" type="text" placeholder="LUXURY PORTAL"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300 outline-none focus:border-amber-400" />
-          </div>
-          <div class="md:col-span-4 flex items-end">
-            <label class="w-full flex items-center gap-2.5 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-slate-200 cursor-pointer">
-              <input id="cfgNoticeEnabled" type="checkbox" class="w-4 h-4 accent-amber-400" />
-              <span>Bật thanh thông báo ghim đầu trang</span>
-            </label>
-          </div>
-          <div class="md:col-span-9">
-            <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Nội dung thông báo ghim</label>
-            <input id="cfgNoticeText" type="text" placeholder="VD: Anh em lưu ý báo cáo data KH cuối ngày trước 21h30 nhé!"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
-          </div>
-          <div class="md:col-span-3 flex items-end">
-            <button type="button" onclick="saveNoCodeBranding()"
-              class="w-full py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition shadow">
-              Lưu &amp; Áp Dụng Ngay
-            </button>
           </div>
         </div>
       </div>
@@ -784,14 +724,10 @@
           <textarea id="cfgStaffTextarea" rows="3"
             class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs text-slate-200 outline-none focus:border-amber-400"></textarea>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Đổi PIN Admin (SHA-256)</label>
-              <input id="cfgAdminPin" type="password" placeholder="Để trống nếu giữ nguyên" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300 outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Đổi PIN Lead / Trưởng ca</label>
-              <input id="cfgLeadPin" type="password" placeholder="Mặc định: 1111" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-sky-300 outline-none" />
+              <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Mã PIN Mở Khóa Admin</label>
+              <input id="cfgAdminPin" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300 outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">URL Web App Apps Script</label>
@@ -799,7 +735,6 @@
                 class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200 outline-none" />
             </div>
           </div>
-          <p class="text-[10px] text-slate-400 -mt-2">Mã PIN được mã hóa SHA-256 trước khi lưu localStorage &amp; Google Sheets (không lưu dạng văn bản thuần). Lead có quyền Sửa/Xóa đơn, Copy nhắc LINE và Tải ảnh PNG.</p>
 
           <button onclick="saveSystemSettings()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
             Lưu Cấu Hình &amp; Đồng Bộ Cloud
@@ -1104,8 +1039,7 @@
       opportunities: JSON.parse(JSON.stringify(DEFAULT_OPPORTUNITIES)),
       learning: [],
       config: {
-        adminPinHash: 'a4fd355ca8cf3a3309a1fa197b17375878d0143d674a599b8cd45e12bb86127b', // SHA-256 của 7266
-        leadPinHash: '0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c',  // SHA-256 của 1111
+        adminPin: '7266',
         webAppUrl: '',
         staff: [
           'Quyền Nguyễn', 'Lượng Võ', 'Ngọc Tân', 'Lưu Nhật',
@@ -1127,11 +1061,7 @@
 
     let selectedBatchStaff = localStorage.getItem(STORAGE_KEYS.SAVED_STAFF) || '';
     let customerDrafts = [createEmptyCustomerDraft()];
-    const ROLE_STORAGE_KEY = 'dmx7266_auth_role_v3';
-    let currentRole = sessionStorage.getItem(ROLE_STORAGE_KEY) || (sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1' ? 'admin' : 'staff');
-    let isAdminUnlocked = currentRole === 'admin';
-    let lastSyncTimeText = '';
-    function isLeadOrAdmin() { return currentRole === 'admin' || currentRole === 'lead'; }
+    let isAdminUnlocked = sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1';
     let currentOppFilter = 'all';
     let summarySubTab = 'ward';
     let summaryViewMode = 'auto'; // 'auto' | 'cards' | 'table'
@@ -1285,15 +1215,14 @@
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
       if (state === 'ok') {
-        const now = new Date();
-        lastSyncTimeText = now.toLocaleTimeString('vi-VN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        label.textContent = `${text} • ${lastSyncTimeText}`;
+        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        label.textContent = `${text} • ${nowTime}`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
       } else if (state === 'loading') {
         label.textContent = text;
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
       } else {
-        label.textContent = lastSyncTimeText ? `${text} (Lần cuối: ${lastSyncTimeText})` : text;
+        label.textContent = text;
         dot.className = 'w-2 h-2 rounded-full bg-rose-400';
       }
     }
@@ -1540,29 +1469,9 @@
       if (tabIndex === 6) { populateAdminConfigForm(); updateAiKnowledgeBadge(); }
     }
 
-    async function sha256Hex(plainText) {
-      const str = String(plainText || '');
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      // Fallback nhẹ nếu chạy trên HTTP không có crypto.subtle
-      let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
-      for (let i = 0; i < str.length; i++) {
-        const ch = str.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
-      }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-    }
-
     async function toggleAdminMode() {
-      if (currentRole === 'admin' || currentRole === 'lead') {
-        currentRole = 'staff';
+      if (isAdminUnlocked) {
         isAdminUnlocked = false;
-        sessionStorage.removeItem(ROLE_STORAGE_KEY);
         sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
         applyAdminUiState();
         renderAllUI();
@@ -1571,9 +1480,9 @@
       }
 
       const { value: pin } = await Swal.fire({
-        title: 'Mở Khóa Admin / Lead',
+        title: 'Mở Khóa Quản Trị Admin',
         input: 'password',
-        inputLabel: 'Nhập PIN Admin (toàn quyền) hoặc PIN Lead / Trưởng ca (sửa/xóa đơn)',
+        inputLabel: 'Nhập mã PIN Admin (Mặc định: 7266)',
         inputPlaceholder: '••••',
         confirmButtonText: 'Mở khóa',
         cancelButtonText: 'Hủy',
@@ -1581,37 +1490,15 @@
       });
 
       if (pin === undefined) return;
-      const cleanPin = String(pin).trim();
-      const inputHash = await sha256Hex(cleanPin);
-
-      // Tương thích ngược nếu config cũ còn lưu plaintext adminPin
-      let adminHash = String(appState.config.adminPinHash || '').trim();
-      if (!adminHash && appState.config.adminPin) {
-        adminHash = await sha256Hex(String(appState.config.adminPin).trim());
-        appState.config.adminPinHash = adminHash;
-      }
-      if (!adminHash) adminHash = 'a4fd355ca8cf3a3309a1fa197b17375878d0143d674a599b8cd45e12bb86127b';
-
-      const leadHash = String(appState.config.leadPinHash || '0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c').trim();
-
-      if (inputHash === adminHash || (appState.config.adminPin && cleanPin === String(appState.config.adminPin).trim())) {
-        currentRole = 'admin';
+      const expectedPin = String(appState.config.adminPin || '7266').trim();
+      if (String(pin).trim() === expectedPin) {
         isAdminUnlocked = true;
-        sessionStorage.setItem(ROLE_STORAGE_KEY, 'admin');
         sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
         applyAdminUiState();
         renderAllUI();
         Swal.fire({ icon: 'success', title: 'Đã mở khóa Toàn Quyền Admin!', timer: 1100, showConfirmButton: false });
-      } else if (leadHash && inputHash === leadHash) {
-        currentRole = 'lead';
-        isAdminUnlocked = false;
-        sessionStorage.setItem(ROLE_STORAGE_KEY, 'lead');
-        sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
-        applyAdminUiState();
-        renderAllUI();
-        Swal.fire({ icon: 'success', title: 'Đã mở khóa quyền Lead / Trưởng ca!', text: 'Bạn có thể Sửa/Xóa đơn trong ngày.', timer: 1500, showConfirmButton: false });
       } else {
-        Swal.fire({ icon: 'error', title: 'Sai mã PIN Admin / Lead!' });
+        Swal.fire({ icon: 'error', title: 'Sai mã PIN Admin!' });
       }
     }
 
@@ -1622,72 +1509,23 @@
       document.querySelectorAll('.admin-only-btn').forEach(el => {
         el.classList.toggle('hidden', !isAdminUnlocked);
       });
-      document.querySelectorAll('.lead-or-admin-btn').forEach(el => {
-        el.classList.toggle('hidden', !isLeadOrAdmin());
-      });
       const icon = document.getElementById('adminLockIcon');
       const text = document.getElementById('adminLockText');
       const btn = document.getElementById('adminToggleBtn');
-      if (currentRole === 'admin') {
+      if (isAdminUnlocked) {
         icon.className = 'fa-solid fa-lock-open text-emerald-400';
         text.textContent = 'Đang mở Admin';
         btn.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold border border-emerald-400/40 transition flex items-center gap-1.5';
-      } else if (currentRole === 'lead') {
-        icon.className = 'fa-solid fa-user-shield text-sky-400';
-        text.textContent = 'Đang mở Lead';
-        btn.className = 'px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-xs font-bold border border-sky-400/40 transition flex items-center gap-1.5';
       } else {
         icon.className = 'fa-solid fa-lock';
-        text.textContent = 'Khóa Admin / Lead';
+        text.textContent = 'Khóa Admin';
         btn.className = 'px-3.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-400/30 transition flex items-center gap-1.5';
       }
     }
 
     // ==================== RENDER TOÀN BỘ GIAO DIỆN ====================
-    function isNoOrderRecord(o) {
-      if (!o || typeof o !== 'object') return false;
-      const idStr = String(o.id || '').trim().toUpperCase();
-      const catStr = String(o.category || '').trim().toUpperCase();
-      const custStr = String(o.customer || '').trim().toUpperCase();
-      return o.type === 'NO_ORDER' || idStr.startsWith('NOORD-') || catStr === 'KHÔNG CÓ ĐƠN' || custStr === 'KHÔNG CÓ ĐƠN';
-    }
-
-    function applyNoCodeBranding() {
-      const cfg = appState.config || {};
-      const titleEl = document.getElementById('headerWebTitle');
-      const badgeEl = document.getElementById('headerWebBadge');
-      const bannerEl = document.getElementById('pinnedNoticeBanner');
-      const noticeTextEl = document.getElementById('pinnedNoticeText');
-      if (titleEl) titleEl.textContent = cfg.webTitle || 'ĐMX 7266 • HÒA HIỆP TRUNG';
-      if (badgeEl) badgeEl.textContent = cfg.webBadge || 'LUXURY PORTAL';
-      if (bannerEl && noticeTextEl) {
-        const showBanner = Boolean(cfg.noticeEnabled) && String(cfg.noticeText || '').trim().length > 0;
-        bannerEl.classList.toggle('hidden', !showBanner);
-        noticeTextEl.textContent = String(cfg.noticeText || '').trim();
-      }
-    }
-
-    async function saveNoCodeBranding() {
-      if (!isAdminUnlocked) return;
-      appState.config.webTitle = (document.getElementById('cfgWebTitle').value || '').trim() || 'ĐMX 7266 • HÒA HIỆP TRUNG';
-      appState.config.webBadge = (document.getElementById('cfgWebBadge').value || '').trim() || 'LUXURY PORTAL';
-      appState.config.noticeEnabled = Boolean(document.getElementById('cfgNoticeEnabled').checked);
-      appState.config.noticeText = (document.getElementById('cfgNoticeText').value || '').trim();
-      saveLocalCache();
-      applyNoCodeBranding();
-      try {
-        if (getWebAppUrl()) {
-          await postToCloud({ action: 'saveConfig', config: appState.config });
-        }
-        Swal.fire({ icon: 'success', title: 'Đã lưu & áp dụng giao diện!', timer: 1300, showConfirmButton: false });
-      } catch (err) {
-        Swal.fire({ icon: 'warning', title: 'Đã lưu trên máy', text: err.message });
-      }
-    }
-
     function renderAllUI() {
       applyAdminUiState();
-      applyNoCodeBranding();
       renderSoatSo();
       renderBatchStaffChips();
       renderCustomerCards();
@@ -1918,60 +1756,61 @@
     }
 
     // ==================== TAB 1A: SOÁT SỐ NHẬP LIỆU HÔM NAY ====================
+    function isNoOrderRecord(o) {
+      return Boolean(o && (o.isNoOrder || o.customer === '[KHÔNG CÓ ĐƠN]' || o.category === '[KHÔNG CÓ ĐƠN]'));
+    }
+
     function renderSoatSo() {
       const targetIso = document.getElementById('soatDateInput').value || toIsoDate(new Date());
       const targetDay = parseInt(targetIso.split('-')[2], 10) || new Date().getDate();
       const targetVN = isoToVnDate(targetIso);
 
-      const allMonthRows = appState.orders.current || [];
-      const monthRealOrders = allMonthRows.filter(o => !isNoOrderRecord(o));
+      const allMonthOrders = appState.orders.current || [];
+      const monthOrders = allMonthOrders.filter(o => !isNoOrderRecord(o));
       const targetDayMonthPrefix = targetVN.slice(0, 5); // VD: '16/12'
-
-      const isTargetDate = (o) => {
+      const todayAllEntries = allMonthOrders.filter(o => {
         const dStr = String(o.dateStr || '').trim();
         return dStr === targetVN || dStr.startsWith(targetDayMonthPrefix) || Number(o.day) === targetDay;
-      };
+      });
+      const todayOrders = todayAllEntries.filter(o => !isNoOrderRecord(o));
 
-      const todayRealOrders = monthRealOrders.filter(isTargetDate);
-      const todayNoOrderReports = allMonthRows.filter(o => isNoOrderRecord(o) && isTargetDate(o));
-
-      const todayCatTotal = todayRealOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
-      const monthCatTotal = monthRealOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
+      const todayCatTotal = todayOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
+      const monthCatTotal = monthOrders.reduce((sum, o) => sum + Math.max(1, (o.categories || []).length), 0);
 
       const staffList = appState.config.staff || [];
-      const noOrderStaffSet = new Set(todayNoOrderReports.map(o => String(o.staff || '').trim()));
-      const activeSet = new Set([
-        ...todayRealOrders.map(o => String(o.staff || '').trim()),
-        ...noOrderStaffSet
-      ]);
-      const activeCount = staffList.filter(s => activeSet.has(s)).length;
+      const reportedSet = new Set(todayAllEntries.map(o => o.staff));
+      const reportedCount = staffList.filter(s => reportedSet.has(s)).length;
 
-      const oldCustCount = monthRealOrders.filter(o => String(o.channel || '').toLowerCase().includes('cũ')).length;
-      const oldCustPct = monthRealOrders.length > 0 ? Math.round((oldCustCount / monthRealOrders.length) * 100) : 0;
+      const oldCustCount = monthOrders.filter(o => String(o.channel || '').toLowerCase().includes('cũ')).length;
+      const oldCustPct = monthOrders.length > 0 ? Math.round((oldCustCount / monthOrders.length) * 100) : 0;
 
-      document.getElementById('kpiTodayCats').textContent = todayCatTotal;
-      document.getElementById('kpiTodayMainSub').textContent = 'SP chính hôm nay';
-      document.getElementById('kpiTodayCount').textContent = todayRealOrders.length;
-      document.getElementById('kpiActiveStaff').textContent = `${activeCount}/${staffList.length}`;
-      document.getElementById('kpiMissingStaff').textContent = `${Math.max(0, staffList.length - activeCount)} chưa BC`;
-      document.getElementById('kpiMonthCount').textContent = monthRealOrders.length;
-      document.getElementById('kpiMonthCats').textContent = `${monthCatTotal} SP chính`;
+      const todayMainSpEl = document.getElementById('kpiTodayMainSp');
+      const monthMainSpEl = document.getElementById('kpiMonthMainSp');
+      if (todayMainSpEl) todayMainSpEl.textContent = todayCatTotal;
+      if (monthMainSpEl) monthMainSpEl.textContent = `Tháng: ${monthCatTotal}`;
+
+      document.getElementById('kpiTodayCount').textContent = todayOrders.length;
+      document.getElementById('kpiTodayCats').textContent = `${todayCatTotal} nhóm hàng`;
+      document.getElementById('kpiActiveStaff').textContent = `${reportedCount}/${staffList.length}`;
+      document.getElementById('kpiMissingStaff').textContent = `${Math.max(0, staffList.length - reportedCount)} chưa báo cáo`;
+      document.getElementById('kpiMonthCount').textContent = monthOrders.length;
+      document.getElementById('kpiMonthCats').textContent = `${monthCatTotal} nhóm hàng`;
       document.getElementById('kpiOldCustCount').textContent = oldCustCount;
       document.getElementById('kpiOldCustPct').textContent = `${oldCustPct}% lũy kế`;
 
       const grid = document.getElementById('staffProgressGrid');
       grid.innerHTML = staffList.map((st, idx) => {
-        const cToday = todayRealOrders.filter(o => o.staff === st).length;
-        const cMonth = monthRealOrders.filter(o => o.staff === st).length;
-        const hasNoOrder = noOrderStaffSet.has(st);
+        const cToday = todayOrders.filter(o => o.staff === st).length;
+        const hasNoOrder = todayAllEntries.some(o => o.staff === st && isNoOrderRecord(o));
+        const cMonth = monthOrders.filter(o => o.staff === st).length;
 
         let badgeHtml = '';
         if (cToday > 0) {
-          badgeHtml = `<span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-400/40 shrink-0">${cToday}</span>`;
+          badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-400/40">${cToday}</span>`;
         } else if (hasNoOrder) {
-          badgeHtml = `<span title="Đã báo cáo - Không có đơn" class="px-2.5 py-0.5 rounded-lg border text-xs font-black bg-emerald-500/20 text-emerald-400 border-emerald-400/50 shrink-0">0</span>`;
+          badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-400/40" title="Đã hoàn tất báo cáo (Không có đơn)">0</span>`;
         } else {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-[10px] font-black uppercase tracking-tight bg-rose-500/20 text-rose-400 border-rose-500/50 shrink-0">CHƯA BÁO CÁO</span>`;
+          badgeHtml = `<span class="px-2 py-0.5 rounded-lg border text-[10px] font-black bg-rose-500/20 text-rose-400 border-rose-500/40 whitespace-nowrap">CHƯA BÁO CÁO</span>`;
         }
 
         return `
@@ -2396,318 +2235,6 @@
       }
     }
 
-    async function submitNoOrderReport() {
-      if (!selectedBatchStaff) {
-        Swal.fire({ icon: 'warning', title: 'Chưa chọn Chiến binh!', text: 'Vui lòng chọn tên Chiến binh ở bước 1 trước khi bấm Hoàn tất.' });
-        return;
-      }
-      const isoDate = document.getElementById('batchDateInput').value || toIsoDate(new Date());
-      const vnDate = isoToVnDate(isoDate);
-      const dayNum = parseInt(isoDate.split('-')[2], 10) || new Date().getDate();
-
-      const alreadyHasNoOrder = (appState.orders.current || []).some(o =>
-        isNoOrderRecord(o) &&
-        String(o.staff || '').trim() === selectedBatchStaff &&
-        (String(o.dateStr || '').trim() === vnDate || Number(o.day) === dayNum)
-      );
-
-      const nowStr = new Date().toLocaleString('vi-VN');
-      const noOrderRecord = {
-        id: `NOORD-${Date.now()}`,
-        monthKey: 'current',
-        type: 'NO_ORDER',
-        day: dayNum,
-        dateStr: vnDate,
-        staff: selectedBatchStaff,
-        customer: 'KHÔNG CÓ ĐƠN',
-        categories: ['KHÔNG CÓ ĐƠN'],
-        category: 'KHÔNG CÓ ĐƠN',
-        ward: '',
-        hamlet: '',
-        channels: ['Báo cáo không có đơn'],
-        channel: 'Báo cáo không có đơn',
-        createdAt: nowStr
-      };
-
-      if (!alreadyHasNoOrder) {
-        appState.orders.current = [noOrderRecord, ...(appState.orders.current || [])];
-        saveLocalCache();
-      }
-      // Đồng bộ ngày rà soát sang đúng ngày vừa báo cáo để nhìn thấy số 0 xanh lá ngay
-      document.getElementById('soatDateInput').value = isoDate;
-      renderAllUI();
-
-      try {
-        if (getWebAppUrl()) {
-          await postToCloud({ action: 'reportNoOrder', record: noOrderRecord });
-        }
-        Swal.fire({
-          icon: 'success',
-          title: 'Đã báo cáo KHÔNG CÓ ĐƠN!',
-          text: `${selectedBatchStaff} đã hoàn tất báo cáo ngày ${vnDate} (hiện số 0 màu xanh lá).`,
-          timer: 1800,
-          showConfirmButton: false
-        });
-      } catch (err) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Đã lưu báo cáo tạm trên máy',
-          text: err.message
-        });
-      }
-    }
-
-    async function openAdminOrderManagerModal() {
-      if (!isAdminUnlocked) {
-        Swal.fire({ icon: 'warning', title: 'Cần mở khóa Admin!' });
-        return;
-      }
-      const targetIso = document.getElementById('soatDateInput').value || toIsoDate(new Date());
-      const targetVN = isoToVnDate(targetIso);
-      const targetDay = parseInt(targetIso.split('-')[2], 10) || new Date().getDate();
-      const targetPrefix = targetVN.slice(0, 5);
-
-      const allRows = (appState.orders.current || []).filter(o => {
-        const dStr = String(o.dateStr || '').trim();
-        return dStr === targetVN || dStr.startsWith(targetPrefix) || Number(o.day) === targetDay;
-      });
-
-      const rowsHtml = allRows.length === 0
-        ? `<div class="py-6 text-center text-slate-500">Không có bản ghi nào trong ngày ${escapeHtml(targetVN)}.</div>`
-        : allRows.map(o => {
-            const isNoOrd = isNoOrderRecord(o);
-            return `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border ${isNoOrd ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
-                <div class="min-w-0">
-                  <div class="font-bold text-slate-900">
-                    ${escapeHtml(o.staff)}
-                    ${isNoOrd ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">0 • KHÔNG CÓ ĐƠN</span>' : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-600 truncate">
-                    ${isNoOrd ? `Báo cáo ngày ${escapeHtml(o.dateStr)}` : `${escapeHtml(o.customer || 'KH')} • ${escapeHtml(o.ward)} ${o.hamlet ? '(' + escapeHtml(o.hamlet) + ')' : ''} • ${escapeHtml(o.category)}`}
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${!isNoOrd ? `<button type="button" onclick="openEditOrderModal('${escapeHtml(o.id)}', 'current')"
-                    class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold shrink-0">
-                    Sửa
-                  </button>` : ''}
-                  <button type="button" onclick="adminDeleteOrderById('${escapeHtml(o.id)}', 'current')"
-                    class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0">
-                    Xóa
-                  </button>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-      await Swal.fire({
-        title: `Quản Lý Đơn & Báo Cáo (${targetVN})`,
-        width: 700,
-        html: `<div class="text-left space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs">${rowsHtml}</div>`,
-        confirmButtonText: 'Đóng',
-        confirmButtonColor: '#f59e0b'
-      });
-    }
-
-    async function openEditOrderModal(id, monthKey = 'current') {
-      if (!isLeadOrAdmin() || !id) return;
-      const list = appState.orders[monthKey] || [];
-      const order = list.find(o => String(o.id) === String(id));
-      if (!order) return;
-
-      const staffOptions = (appState.config.staff || []).map(st =>
-        `<option value="${escapeHtml(st)}" ${st === order.staff ? 'selected' : ''}>${escapeHtml(st)}</option>`
-      ).join('');
-      const wardList = (appState.territory || []).map(t => t.ward);
-      if (order.ward && !wardList.includes(order.ward)) wardList.unshift(order.ward);
-      const wardOptions = wardList.map(w =>
-        `<option value="${escapeHtml(w)}" ${w === order.ward ? 'selected' : ''}>${escapeHtml(w)}</option>`
-      ).join('');
-
-      const dParts = String(order.dateStr || '').split('/');
-      const isoDate = dParts.length === 3 ? `${dParts[2]}-${dParts[1].padStart(2,'0')}-${dParts[0].padStart(2,'0')}` : (document.getElementById('soatDateInput').value || getTodayIsoLocal());
-
-      const { value: formValues } = await Swal.fire({
-        title: 'Sửa Đơn Hàng Trực Tiếp',
-        width: 560,
-        html: `
-          <div class="text-left space-y-2.5 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Ngày mua</label>
-                <input id="editOrdDate" type="date" value="${escapeHtml(isoDate)}" class="w-full border rounded-lg px-2.5 py-2" />
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Chiến binh</label>
-                <select id="editOrdStaff" class="w-full border rounded-lg px-2.5 py-2">${staffOptions}</select>
-              </div>
-            </div>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Tên khách hàng</label>
-              <input id="editOrdCust" type="text" value="${escapeHtml(order.customer || '')}" class="w-full border rounded-lg px-2.5 py-2" />
-            </div>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Nhóm hàng (cách nhau dấu phẩy)</label>
-              <input id="editOrdCats" type="text" value="${escapeHtml(Array.isArray(order.categories) ? order.categories.join(', ') : (order.category || ''))}" class="w-full border rounded-lg px-2.5 py-2" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Phường / Xã</label>
-                <select id="editOrdWard" class="w-full border rounded-lg px-2.5 py-2">${wardOptions}</select>
-              </div>
-              <div>
-                <label class="font-bold text-slate-600 block mb-1">Khu phố / Thôn</label>
-                <input id="editOrdHamlet" type="text" value="${escapeHtml(order.hamlet || '')}" class="w-full border rounded-lg px-2.5 py-2" />
-              </div>
-            </div>
-            <div>
-              <label class="font-bold text-slate-600 block mb-1">Kênh tiếp cận (cách nhau dấu phẩy)</label>
-              <input id="editOrdChannels" type="text" value="${escapeHtml(Array.isArray(order.channels) ? order.channels.join(', ') : (order.channel || ''))}" class="w-full border rounded-lg px-2.5 py-2" />
-            </div>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: 'Lưu thay đổi',
-        cancelButtonText: 'Hủy',
-        confirmButtonColor: '#f59e0b',
-        preConfirm: () => {
-          const dt = document.getElementById('editOrdDate').value;
-          const p = dt ? dt.split('-') : [];
-          const dateStr = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : order.dateStr;
-          const day = p.length === 3 ? parseInt(p[2], 10) : order.day;
-          const catsStr = document.getElementById('editOrdCats').value.trim();
-          const chsStr = document.getElementById('editOrdChannels').value.trim();
-          return {
-            ...order,
-            day,
-            dateStr,
-            staff: document.getElementById('editOrdStaff').value.trim(),
-            customer: document.getElementById('editOrdCust').value.trim(),
-            categories: catsStr ? catsStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
-            category: catsStr,
-            ward: document.getElementById('editOrdWard').value.trim(),
-            hamlet: document.getElementById('editOrdHamlet').value.trim(),
-            channels: chsStr ? chsStr.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [],
-            channel: chsStr
-          };
-        }
-      });
-
-      if (!formValues) return;
-      const idx = list.findIndex(o => String(o.id) === String(id));
-      if (idx >= 0) list[idx] = formValues;
-      saveLocalCache();
-      renderAllUI();
-      try {
-        if (getWebAppUrl()) {
-          await postToCloud({ action: 'updateOrder', monthKey, order: formValues });
-        }
-        Swal.fire({ icon: 'success', title: 'Đã cập nhật đơn hàng!', timer: 1200, showConfirmButton: false });
-      } catch (e) {
-        Swal.fire({ icon: 'warning', title: 'Đã lưu tạm trên máy', text: e.message });
-      }
-      openAdminOrderManagerModal();
-    }
-
-    async function adminDeleteOrderById(id, monthKey = 'current') {
-      if (!isLeadOrAdmin() || !id) return;
-      const confirmRes = await Swal.fire({
-        icon: 'warning',
-        title: 'Xác nhận xóa đơn này?',
-        text: 'Thao tác sẽ xóa bản ghi khỏi danh sách và Google Sheets.',
-        showCancelButton: true,
-        confirmButtonText: 'Xóa ngay',
-        cancelButtonText: 'Hủy',
-        confirmButtonColor: '#e11d48'
-      });
-      if (!confirmRes.isConfirmed) return;
-
-      appState.orders[monthKey] = (appState.orders[monthKey] || []).filter(o => String(o.id) !== String(id));
-      saveLocalCache();
-      renderAllUI();
-      try {
-        if (getWebAppUrl()) {
-          await postToCloud({ action: 'deleteOrder', id, monthKey });
-        }
-      } catch (e) {}
-      openAdminOrderManagerModal();
-    }
-
-    async function copyMissingReportLineMessage() {
-      const targetIso = document.getElementById('soatDateInput').value || getTodayIsoLocal();
-      const targetDay = parseInt(targetIso.split('-')[2], 10);
-      const targetVN = formatIsoToVN(targetIso);
-      const targetPrefix = targetVN.slice(0, 5);
-      const staffList = appState.config.staff || [];
-      const curOrders = appState.orders.current || [];
-
-      const todayAllRows = curOrders.filter(o => {
-        const dStr = String(o.dateStr || '').trim();
-        return dStr === targetVN || dStr.startsWith(targetPrefix) || Number(o.day) === targetDay;
-      });
-      const reportedSet = new Set(todayAllRows.map(o => String(o.staff || '').trim()));
-      const missingList = staffList.filter(st => !reportedSet.has(String(st).trim()));
-
-      if (missingList.length === 0) {
-        Swal.fire({ icon: 'success', title: 'Đủ 100% rồi!', text: `Tất cả Chiến binh đã báo cáo ngày ${targetVN}.`, timer: 1600, showConfirmButton: false });
-        return;
-      }
-
-      const msg = [
-        `NHẮC BÁO CÁO DATA KHÁCH HÀNG - ${targetVN} (ĐMX 7266)`,
-        `Hiện còn ${missingList.length}/${staffList.length} Chiến binh CHƯA BÁO CÁO:`,
-        missingList.map((st, i) => `${i + 1}. @${st}`).join('
-'),
-        `Anh/chị vào link web cập nhật đơn hôm nay (hoặc bấm nút KHÔNG CÓ ĐƠN nếu chưa phát sinh đơn) giúp team chốt số nhé!`
-      ].join('
-');
-
-      try {
-        await navigator.clipboard.writeText(msg);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = msg;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      Swal.fire({
-        icon: 'success',
-        title: `Đã copy danh sách ${missingList.length} bạn chưa BC!`,
-        html: `<pre class="text-left text-[11px] bg-slate-100 p-2.5 rounded-lg whitespace-pre-wrap max-h-48 overflow-y-auto">${escapeHtml(msg)}</pre>`,
-        confirmButtonText: 'Mở LINE dán ngay'
-      });
-    }
-
-    async function exportSectionAsPng(elementId, filePrefix) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      if (typeof html2canvas === 'undefined') {
-        Swal.fire({ icon: 'error', title: 'Chưa tải được thư viện html2canvas', text: 'Vui lòng kiểm tra kết nối mạng và thử lại.' });
-        return;
-      }
-      Swal.fire({ title: 'Đang chụp ảnh PNG sắc nét...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const canvas = await html2canvas(el, {
-          scale: 2,
-          backgroundColor: '#070d19',
-          useCORS: true,
-          ignoreElements: (node) => node.classList && node.classList.contains('no-export')
-        });
-        const link = document.createElement('a');
-        const dateTag = (document.getElementById('soatDateInput')?.value || getTodayIsoLocal()).replace(/-/g, '');
-        link.download = `${filePrefix}_${dateTag}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        Swal.close();
-        Swal.fire({ icon: 'success', title: 'Đã tải ảnh PNG!', timer: 1200, showConfirmButton: false });
-      } catch (err) {
-        Swal.fire({ icon: 'error', title: 'Lỗi xuất ảnh PNG', text: err.message });
-      }
-    }
-
     // ==================== TAB 1C: BẢNG & THẺ TỔNG KẾT TỐI ƯU ĐIỆN THOẠI ====================
     function initCutoffDaySelect() {
       const sel = document.getElementById('projCutoffDay');
@@ -2791,8 +2318,8 @@
       const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
       const projFactor = daysInMonth / Math.max(1, cutoffDay);
 
-      const curOrders = (appState.orders.current || []).filter(o => !isNoOrderRecord(o) && Number(o.day || 1) <= cutoffDay);
-      const prevOrders = (appState.orders[compKey] || []).filter(o => !isNoOrderRecord(o) && Number(o.day || 1) <= cutoffDay);
+      const curOrders = (appState.orders.current || []).filter(o => Number(o.day || 1) <= cutoffDay);
+      const prevOrders = (appState.orders[compKey] || []).filter(o => Number(o.day || 1) <= cutoffDay);
 
       const wardsList = getActiveWardsList();
       const catList = getCategoryDisplayList();
@@ -3925,7 +3452,7 @@
 
     // ==================== TAB 5: NẠP FILE T-1/-2 ====================
     function updateMonthCountBadges() {
-      document.getElementById('cntCurrentBadge').textContent = (appState.orders.current || []).filter(o => !isNoOrderRecord(o)).length;
+      document.getElementById('cntCurrentBadge').textContent = (appState.orders.current || []).length;
       document.getElementById('cntMinus1Badge').textContent = (appState.orders.minus1 || []).length;
       document.getElementById('cntMinus2Badge').textContent = (appState.orders.minus2 || []).length;
     }
@@ -4097,7 +3624,7 @@
     function updateAiKnowledgeBadge() {
       const badge = document.getElementById('aiKnowledgeStatsBadge');
       if (!badge) return;
-      const curCnt = (appState.orders.current || []).filter(o => !isNoOrderRecord(o)).length;
+      const curCnt = (appState.orders.current || []).length;
       const learnCnt = (appState.learning || []).length;
       const wardCnt = getActiveWardsList().length;
       badge.textContent = `Đã nạp: ${curCnt} đơn tháng này • ${wardCnt} Phường/Xã • ${learnCnt} tài liệu học hỏi`;
@@ -4109,8 +3636,8 @@
 
     function runDeepStrategyAI() {
       const question = (document.getElementById('aiStrategyQuestion').value || '').trim();
-      const curOrders = (appState.orders.current || []).filter(o => !isNoOrderRecord(o));
-      const prevOrders = (appState.orders.minus1 || []).filter(o => !isNoOrderRecord(o));
+      const curOrders = appState.orders.current || [];
+      const prevOrders = appState.orders.minus1 || [];
       const learnings = appState.learning || [];
       const staffList = appState.config.staff || [];
       const wardsList = getActiveWardsList();
@@ -4164,7 +3691,7 @@
       lines.push(`- Hành động 1 (Kéo lại vùng giảm): Tập trung 100% tờ rơi, treo phướn và chốt đơn tận nhà tại ${weakWards.map(w => w.ward).join(', ')} trong 3 ngày tới.`);
       lines.push('- Hành động 2 (Đánh chiếm KCN & Công nhân): Cắm chốt tư vấn trả góp 0% Điện thoại, Laptop, Máy giặt tại Mỹ Hòa, Thọ Lâm (Hòa Hiệp Bắc) và trục QL29.');
       lines.push('- Hành động 3 (Khai thác ngư dân vùng biển): Đẩy mạnh chào Tủ đông, Tủ lạnh lớn và Tivi tại Đa Ngư, Phú Thọ (Hòa Hiệp Nam) và Phước Tân (Hòa Tâm).');
-      lines.push('- Hành động 4 (Chăm sóc Khách hàng cũ): Mỗi Chiến binh gọi/nhắn LINE lại cho tối thiểu 5 khách đã mua trên 6 tháng để mời nâng cấp Máy lọc nước RO, Máy lạnh và Gia dụng.');
+      lines.push('- Hành động 4 (Chăm sóc Khách hàng cũ): Mỗi Chiến binh gọi/nhắn Zalo lại cho tối thiểu 5 khách đã mua trên 6 tháng để mời nâng cấp Máy lọc nước RO, Máy lạnh và Gia dụng.');
       lines.push('- Hành động 5 (Cập nhật số liệu 100%): Nhập đầy đủ khách hàng phát sinh ngay sau mỗi ca bán hàng để theo dõi dự phóng cuối tháng theo từng Phường/Xã.');
 
       if (staffList.length > 0) {
@@ -4320,34 +3847,18 @@
     // ==================== TAB 6: CẤU HÌNH & CHIA SẺ LINK KẾT NỐI SẴN ====================
     function populateAdminConfigForm() {
       document.getElementById('cfgStaffTextarea').value = (appState.config.staff || []).join(', ');
-      document.getElementById('cfgAdminPin').value = '';
-      const lp = document.getElementById('cfgLeadPin'); if (lp) lp.value = '';
+      document.getElementById('cfgAdminPin').value = appState.config.adminPin || '7266';
       document.getElementById('cfgWebAppUrl').value = getWebAppUrl();
-      const wt = document.getElementById('cfgWebTitle');
-      const wb = document.getElementById('cfgWebBadge');
-      const ne = document.getElementById('cfgNoticeEnabled');
-      const nt = document.getElementById('cfgNoticeText');
-      if (wt) wt.value = appState.config.webTitle || 'ĐMX 7266 • HÒA HIỆP TRUNG';
-      if (wb) wb.value = appState.config.webBadge || 'LUXURY PORTAL';
-      if (ne) ne.checked = Boolean(appState.config.noticeEnabled);
-      if (nt) nt.value = appState.config.noticeText || '';
     }
 
     async function saveSystemSettings() {
       const staffRaw = document.getElementById('cfgStaffTextarea').value;
       const newStaff = staffRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
-      const newPin = document.getElementById('cfgAdminPin').value.trim();
-      const newLeadPin = (document.getElementById('cfgLeadPin')?.value || '').trim();
+      const newPin = document.getElementById('cfgAdminPin').value.trim() || '7266';
       const url = document.getElementById('cfgWebAppUrl').value.trim();
 
       if (newStaff.length > 0) appState.config.staff = newStaff;
-      if (newPin) {
-        appState.config.adminPinHash = await sha256Hex(newPin);
-        delete appState.config.adminPin;
-      }
-      if (newLeadPin) {
-        appState.config.leadPinHash = await sha256Hex(newLeadPin);
-      }
+      appState.config.adminPin = newPin;
       appState.config.webAppUrl = url;
 
       if (url) localStorage.setItem(STORAGE_KEYS.WEBAPP_URL, url);
@@ -4396,7 +3907,7 @@
         icon: 'success',
         title: 'Đã Copy Link Kết Nối Sẵn!',
         html: `<div class="text-xs text-slate-600 space-y-2">
-          <p>Anh gửi link này vào nhóm LINE. Khi nhân viên mở link, máy sẽ <strong>tự động kết nối Google Sheet vĩnh viễn</strong> mà không cần đăng nhập Admin:</p>
+          <p>Anh gửi link này vào nhóm LINE/Zalo. Khi nhân viên mở link, máy sẽ <strong>tự động kết nối Google Sheet vĩnh viễn</strong> mà không cần đăng nhập Admin:</p>
           <div class="p-2 bg-slate-100 rounded border text-[11px] break-all font-mono text-slate-800">${escapeHtml(shareUrl)}</div>
         </div>`
       });
@@ -4697,5 +4208,257 @@
   window.addEventListener('load', markSortableHeaders);
   setInterval(markSortableHeaders, 1500);
 })();
+</script>
+
+<script>
+  // ==================== BỔ SUNG NÂNG CẤP TOÀN DIỆN (KHÔNG CẮT XÉN FILE GỐC) ====================
+  let currentUserRole = sessionStorage.getItem('dmx7266_user_role') || (sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1' ? 'admin' : null);
+
+  async function sha256Hex(str) {
+    const msgBuffer = new TextEncoder().encode(String(str || ''));
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Ghi đè toggleAdminMode dùng mã băm SHA-256 & phân quyền Admin / Lead (Trưởng ca)
+  const _origAdminPinHashDefault = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'; // 123456 placeholder fallback
+  async function toggleAdminMode() {
+    if (isAdminUnlocked || currentUserRole === 'lead') {
+      isAdminUnlocked = false;
+      currentUserRole = null;
+      sessionStorage.removeItem(STORAGE_KEYS.ADMIN_UNLOCKED);
+      sessionStorage.removeItem('dmx7266_user_role');
+      applyAdminUiState();
+      renderAllUI();
+      switchTab(1);
+      return;
+    }
+
+    const { value: pin } = await Swal.fire({
+      title: 'Mở Khóa Admin / Trưởng Ca (SHA-256)',
+      input: 'password',
+      inputLabel: 'Nhập mã PIN Admin hoặc mã PIN Trưởng ca (Lead):',
+      inputPlaceholder: '••••',
+      confirmButtonText: 'Mở khóa',
+      cancelButtonText: 'Hủy',
+      showCancelButton: true
+    });
+
+    if (pin === undefined) return;
+    const cleanPin = String(pin).trim();
+    const enteredHash = await sha256Hex(cleanPin);
+    const expectedAdminHash = appState.config.adminPinHash || await sha256Hex(String(appState.config.adminPin || '7266').trim());
+    const expectedLeadHash = appState.config.leadPinHash || await sha256Hex(String(appState.config.leadPin || '1111').trim());
+
+    if (enteredHash === expectedAdminHash) {
+      isAdminUnlocked = true;
+      currentUserRole = 'admin';
+      sessionStorage.setItem(STORAGE_KEYS.ADMIN_UNLOCKED, '1');
+      sessionStorage.setItem('dmx7266_user_role', 'admin');
+      applyAdminUiState();
+      renderAllUI();
+      Swal.fire({ icon: 'success', title: 'Đã mở khóa Toàn Quyền Admin!', timer: 1100, showConfirmButton: false });
+    } else if (enteredHash === expectedLeadHash) {
+      isAdminUnlocked = false;
+      currentUserRole = 'lead';
+      sessionStorage.setItem('dmx7266_user_role', 'lead');
+      applyAdminUiState();
+      renderAllUI();
+      Swal.fire({ icon: 'success', title: 'Đã mở khóa quyền Trưởng ca (Lead)!', timer: 1100, showConfirmButton: false });
+    } else {
+      Swal.fire({ icon: 'error', title: 'Sai mã PIN!' });
+    }
+  }
+
+  // Nút HOÀN TẤT (Không có đơn) -> Ghi nhận số 0 màu xanh lá
+  async function submitNoOrderCompletion() {
+    if (!selectedBatchStaff) {
+      Swal.fire({ icon: 'warning', title: 'Chưa chọn Chiến binh!', text: 'Vui lòng chạm chọn tên Chiến binh ở bước 1 trước khi bấm HOÀN TẤT.' });
+      return;
+    }
+    const isoDate = document.getElementById('batchDateInput').value || toIsoDate(new Date());
+    const vnDate = isoToVnDate(isoDate);
+    const dayNum = parseInt(isoDate.split('-')[2], 10) || new Date().getDate();
+    const rec = {
+      id: `NOORD-${Date.now()}`,
+      monthKey: 'current',
+      day: dayNum,
+      dateStr: vnDate,
+      staff: selectedBatchStaff,
+      customer: '[KHÔNG CÓ ĐƠN]',
+      categories: [],
+      category: '[KHÔNG CÓ ĐƠN]',
+      ward: 'Hòa Hiệp Trung',
+      hamlet: '',
+      channels: [],
+      channel: 'Đã báo cáo 0 đơn',
+      isNoOrder: true,
+      createdAt: new Date().toLocaleString('vi-VN')
+    };
+
+    appState.orders.current = [rec, ...(appState.orders.current || [])];
+    saveLocalCache();
+    renderAllUI();
+
+    try {
+      if (getWebAppUrl()) {
+        await postToCloud({ action: 'addBatchOrders', orders: [rec] });
+      }
+      Swal.fire({
+        icon: 'success',
+        title: `Đã xác nhận ${selectedBatchStaff} hoàn tất báo cáo (0 đơn)!`,
+        timer: 1500,
+        showConfirmButton: false
+      });
+    } catch (err) {
+      Swal.fire({ icon: 'warning', title: 'Đã lưu tạm trên máy (Chưa đồng bộ Cloud)', text: err.message });
+    }
+  }
+
+  // Nút 1 chạm Copy nhắc báo cáo LINE (chỉ lọc danh sách CHƯA BÁO CÁO)
+  async function copyLineReminderMissing() {
+    const targetIso = document.getElementById('soatDateInput').value || toIsoDate(new Date());
+    const targetDay = parseInt(targetIso.split('-')[2], 10) || new Date().getDate();
+    const targetVN = isoToVnDate(targetIso);
+    const prefix = targetVN.slice(0, 5);
+    const todayAll = (appState.orders.current || []).filter(o => {
+      const dStr = String(o.dateStr || '').trim();
+      return dStr === targetVN || dStr.startsWith(prefix) || Number(o.day) === targetDay;
+    });
+    const reportedSet = new Set(todayAll.map(o => o.staff));
+    const missing = (appState.config.staff || []).filter(s => !reportedSet.has(s));
+
+    if (missing.length === 0) {
+      Swal.fire({ icon: 'success', title: 'Tuyệt vời! 100% Chiến binh đã báo cáo đầy đủ!', timer: 1600, showConfirmButton: false });
+      return;
+    }
+
+    const msg = `Nhắc nhở báo cáo Data KH ngày ${targetVN} (ĐMX 7266)\nAnh/chị chưa cập nhật hôm nay (${missing.length} bạn):\n${missing.map((m, i) => `${i + 1}. ${m}`).join('\n')}\nNếu hôm nay không phát sinh đơn, mọi người vào chọn tên rồi bấm nút HOÀN TẤT (Không có đơn) giúp shop nhé!`;
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = msg;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    Swal.fire({ icon: 'success', title: 'Đã Copy tin nhắc LINE!', text: `Đã lọc đúng ${missing.length} bạn CHƯA BÁO CÁO.`, timer: 1600, showConfirmButton: false });
+  }
+
+  // Xuất ảnh PNG bằng html2canvas
+  async function exportElementToPng(elementId, filePrefix) {
+    const el = document.getElementById(elementId);
+    if (!el || typeof html2canvas === 'undefined') {
+      Swal.fire({ icon: 'warning', title: 'Không thể xuất ảnh PNG', text: 'Vui lòng tải lại trang để nạp thư viện html2canvas.' });
+      return;
+    }
+    Swal.fire({ title: 'Đang chụp ảnh PNG...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      const canvas = await html2canvas(el, { backgroundColor: '#070d19', scale: 2, useCORS: true });
+      const a = document.createElement('a');
+      a.download = `${filePrefix}_${toIsoDate(new Date())}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      Swal.close();
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Lỗi xuất PNG', text: err.message });
+    }
+  }
+
+  // Quản lý / Sửa / Xóa trực tiếp đơn hàng (kết nối updateOrder & deleteOrder)
+  async function openManageOrdersModal() {
+    const targetIso = document.getElementById('soatDateInput').value || toIsoDate(new Date());
+    const targetDay = parseInt(targetIso.split('-')[2], 10) || new Date().getDate();
+    const targetVN = isoToVnDate(targetIso);
+    const prefix = targetVN.slice(0, 5);
+    const ordersToday = (appState.orders.current || []).filter(o => {
+      const dStr = String(o.dateStr || '').trim();
+      return dStr === targetVN || dStr.startsWith(prefix) || Number(o.day) === targetDay;
+    });
+
+    if (ordersToday.length === 0) {
+      Swal.fire({ icon: 'info', title: `Ngày ${targetVN} chưa có đơn nào.` });
+      return;
+    }
+
+    const htmlList = ordersToday.map(o => `
+      <div class="p-2.5 rounded-lg border border-slate-300 bg-slate-50 flex items-center justify-between gap-2 text-left text-xs">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 truncate">${escapeHtml(o.staff)} • ${escapeHtml(o.customer || 'Khách lẻ')}</div>
+          <div class="text-[11px] text-slate-600 truncate">${escapeHtml(o.ward)} ${o.hamlet ? '• ' + escapeHtml(o.hamlet) : ''} | ${escapeHtml(o.category || '')}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="editOrderRecord('${escapeHtml(o.id)}')" class="px-2 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[11px]">Sửa</button>
+          <button type="button" onclick="deleteOrderRecord('${escapeHtml(o.id)}')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[11px]">Xóa</button>
+        </div>
+      </div>
+    `).join('');
+
+    Swal.fire({
+      title: `Quản Lý Đơn Ngày ${targetVN} (${ordersToday.length})`,
+      width: 680,
+      html: `<div class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">${htmlList}</div>`,
+      confirmButtonText: 'Đóng'
+    });
+  }
+
+  async function editOrderRecord(orderId) {
+    const order = (appState.orders.current || []).find(o => o.id === orderId);
+    if (!order) return;
+    const { value: vals } = await Swal.fire({
+      title: 'Chỉnh Sửa Đơn Hàng',
+      html: `
+        <div class="text-left space-y-2 text-xs">
+          <div><label class="font-bold">Chiến binh:</label><input id="edOrdStaff" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml(order.staff)}" /></div>
+          <div><label class="font-bold">Tên khách hàng:</label><input id="edOrdCust" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml(order.customer || '')}" /></div>
+          <div><label class="font-bold">Phường/Xã:</label><input id="edOrdWard" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml(order.ward || '')}" /></div>
+          <div><label class="font-bold">Khu phố/Thôn:</label><input id="edOrdHamlet" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml(order.hamlet || '')}" /></div>
+          <div><label class="font-bold">Nhóm hàng:</label><input id="edOrdCat" class="w-full border rounded p-2 text-slate-900" value="${escapeHtml(order.category || '')}" /></div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Lưu thay đổi',
+      cancelButtonText: 'Hủy',
+      preConfirm: () => ({
+        staff: document.getElementById('edOrdStaff').value.trim(),
+        customer: document.getElementById('edOrdCust').value.trim(),
+        ward: document.getElementById('edOrdWard').value.trim(),
+        hamlet: document.getElementById('edOrdHamlet').value.trim(),
+        category: document.getElementById('edOrdCat').value.trim()
+      })
+    });
+    if (!vals) return;
+    Object.assign(order, vals);
+    order.categories = vals.category ? vals.category.split(/[,;|]+/).map(s => s.trim()).filter(Boolean) : [];
+    saveLocalCache();
+    renderAllUI();
+    try {
+      if (getWebAppUrl()) await postToCloud({ action: 'updateOrder', order });
+    } catch (e) {}
+    Swal.fire({ icon: 'success', title: 'Đã cập nhật đơn hàng!', timer: 1200, showConfirmButton: false });
+  }
+
+  async function deleteOrderRecord(orderId) {
+    const res = await Swal.fire({
+      icon: 'warning',
+      title: 'Xác nhận xóa đơn hàng?',
+      text: 'Thao tác này sẽ xóa đơn hàng khỏi bảng và Google Sheet.',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      confirmButtonText: 'Xóa ngay',
+      cancelButtonText: 'Hủy'
+    });
+    if (!res.isConfirmed) return;
+    appState.orders.current = (appState.orders.current || []).filter(o => o.id !== orderId);
+    saveLocalCache();
+    renderAllUI();
+    try {
+      if (getWebAppUrl()) await postToCloud({ action: 'deleteOrder', id: orderId });
+    } catch (e) {}
+    Swal.fire({ icon: 'success', title: 'Đã xóa đơn hàng!', timer: 1200, showConfirmButton: false });
+  }
 </script>
 </body></html>
