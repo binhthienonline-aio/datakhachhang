@@ -251,16 +251,6 @@
           </div>
         </div>
 
-        <!-- NÚT BẤM NHANH TRÊN CÙNG CHO ĐIỆN THOẠI: HOÀN TẤT (KHÔNG CÓ ĐƠN) -->
-        <div class="mb-4">
-          <button type="button" id="btnNoOrderCompleteTop" onclick="submitNoOrderCompletion()"
-            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-500/20 to-teal-500/25 hover:from-emerald-500/35 hover:to-teal-500/35 text-emerald-300 font-black text-xs sm:text-sm border border-emerald-400/50 shadow-lg shadow-emerald-950/40 transition flex items-center justify-center gap-2 active:scale-[0.98]">
-            <i class="fa-solid fa-circle-check text-base"></i>
-            <span>HOÀN TẤT (Không có KH hôm nay)</span>
-          </button>
-          <p class="text-[10px] text-slate-400 text-center mt-1">Chọn tên Chiến binh bên dưới rồi bấm nút này nếu hôm nay không phát sinh đơn</p>
-        </div>
-
         <!-- BƯỚC CHUNG: CHIẾN BINH & NGÀY MUA -->
         <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 sm:p-4 mb-5 space-y-4">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -276,6 +266,14 @@
                 </div>
               </div>
               <div id="batchStaffChips" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+              <div class="mt-3">
+                <button type="button" id="btnNoOrderCompleteTop" onclick="submitNoOrderCompletion()"
+                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500/25 via-emerald-500/20 to-teal-500/25 hover:from-emerald-500/35 hover:to-teal-500/35 text-emerald-300 font-black text-xs sm:text-sm border border-emerald-400/50 shadow-lg shadow-emerald-950/40 transition flex items-center justify-center gap-2 active:scale-[0.98]">
+                  <i class="fa-solid fa-circle-check text-base"></i>
+                  <span>HOÀN TẤT (Không có KH hôm nay)</span>
+                </button>
+                <p class="text-[10px] text-slate-400 text-center mt-1">Chọn tên Chiến binh ở trên rồi bấm nút này nếu hôm nay không phát sinh đơn</p>
+              </div>
             </div>
             <div class="lg:col-span-4">
               <label class="block text-xs font-extrabold text-amber-300 uppercase mb-2">
@@ -1064,7 +1062,7 @@
       }
     };
 
-    let selectedBatchStaff = localStorage.getItem(STORAGE_KEYS.SAVED_STAFF) || '';
+    let selectedBatchStaff = '';
     let customerDrafts = [createEmptyCustomerDraft()];
     let isAdminUnlocked = sessionStorage.getItem(STORAGE_KEYS.ADMIN_UNLOCKED) === '1';
     let currentOppFilter = 'all';
@@ -1845,8 +1843,8 @@
     // ==================== TAB 1B: PHIẾU NHẬP ĐA KHÁCH HÀNG ====================
     function renderBatchStaffChips() {
       const staffList = appState.config.staff || [];
-      if ((!selectedBatchStaff || !staffList.includes(selectedBatchStaff)) && staffList.length > 0) {
-        selectedBatchStaff = staffList[0];
+      if (selectedBatchStaff && !staffList.includes(selectedBatchStaff)) {
+        selectedBatchStaff = '';
       }
       const container = document.getElementById('batchStaffChips');
       container.innerHTML = staffList.map((st, sIdx) => {
@@ -4246,7 +4244,7 @@
     }
 
     const { value: pin } = await Swal.fire({
-      title: 'Mở Khóa Admin / Trưởng Ca (SHA-256)',
+      title: 'Mở Khóa Admin / Trưởng Ca',
       input: 'password',
       inputLabel: 'Nhập mã PIN Admin hoặc mã PIN Trưởng ca (Lead):',
       inputPlaceholder: '••••',
